@@ -1,5 +1,7 @@
 # Reply-focused conversation workspace
 
+> Conversation architecture from the earlier revision. Current whole-workbench styling and controls are documented in [Workbench upgrade](mri-workbench-upgrade.md).
+
 The workspace keeps real Blender in the center and its collapsible assistant on the right. This revision reorganizes the conversation itself: the user request, the assistant's answer and one result are the default reading surface. It supersedes the adjacent-tool grouping in [the earlier compact layout](compact-conversation-review.md).
 
 ## Interaction

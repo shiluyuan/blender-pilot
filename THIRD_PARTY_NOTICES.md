@@ -19,7 +19,9 @@ Blender Pilot integrates separately maintained components. Their licenses remain
 | Lucide                                          | lucide-react 1.61.0               | ISC                                                                                                        |
 | Xvfb, x11vnc, Openbox, Mesa and Ubuntu packages | Ubuntu 24.04 packages             | See /usr/share/doc/*/copyright inside the studio image                                                     |
 
-The UI's compact workbench layout is inspired by https://github.com/debpalash/VoiceStudio (AGPL-3.0). No source code, screenshots, logos or other assets from that project are copied into this repository. The Blender sidebar architecture also considers https://github.com/XEonAX/blender-copilot as a reference; no source copied.
+The UI's original visual direction is inspired by https://github.com/debpalash/VoiceStudio (AGPL-3.0). No source code, screenshots, logos or other assets from that project are copied into this repository. The Blender sidebar architecture also considers https://github.com/XEonAX/blender-copilot as a reference; no source copied.
+
+The current compact workbench applies design conventions from the owner's MRI Data Agent project, inspected at their request. Blender Pilot independently implements its domain-specific components; no MRI business logic, private data or dependencies are included. The inspected revision and design scope are recorded in [the workbench upgrade notes](docs/mri-workbench-upgrade.md).
 
 The chat protocol and interaction design also reference AionUi (Apache-2.0, https://github.com/iOfficeAI/AionUi), ComfyUI MCP Panel (MIT, https://github.com/artokun/comfyui-mcp-panel), and the user's Loom project (https://github.com/shiluyuan/loom). This is an independent implementation, not a source-code vendoring of these projects. Reviewed revisions and relevant design choices are documented in [chat-protocol.md](docs/chat-protocol.md).
 

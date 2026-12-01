@@ -97,7 +97,7 @@ ZIP 上限为压缩 100 MiB / 解压 512 MiB；`.blend` 素材以追加对象方
 
 ## 界面展示
 
-以下全部截图于 **2026-10-29** 基于[同一版回复优先的对话界面](https://github.com/shiluyuan/blender-pilot/commit/9b4f57598d0d7d036c1559666ee55da2314d9076)重新拍摄。主图为 **真实 Blender 4.0.2＋当前默认 400px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [排版与验收记录](docs/reply-first-conversation.md)。
+以下全部截图于 **2026-12-01** 基于[参考 MRI Data Agent 的新版工作台](https://github.com/shiluyuan/blender-pilot/commit/d018ed44068817303128b6da313b9031414f2363)重新拍摄。主图为 **真实 Blender 4.3.2＋当前默认 400px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [排版与验收记录](docs/mri-workbench-upgrade.md)。
 
 ### Blender + AI 创作助手
 
@@ -122,23 +122,26 @@ ZIP 上限为压缩 100 MiB / 解压 512 MiB；`.blend` 素材以追加对象方
 
 ### 素材与模板
 
-共享素材分类管理、跨项目引用，以及可配置的场景创作模板。
+共享素材分类管理、跨项目引用，以及可配置的场景创作模板。支持网格与紧凑列表切换，保留选择状态和复用操作。
 
 | 素材库 · 浅色                                                             | 模板中心 · 浅色                                                               |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | ![共享素材库、分类与导入入口](docs/screenshots/latest/library-light.webp) | ![模板参数、素材引用与任务预览](docs/screenshots/latest/templates-light.webp) |
 
+![紧凑素材列表与跨项目复用操作](docs/screenshots/latest/library-list-light.webp)
+
 <details>
 <summary>查看深色素材库与模板中心</summary>
 
 ![深色素材库](docs/screenshots/latest/library-dark.webp)
+![深色紧凑素材列表](docs/screenshots/latest/library-list-dark.webp)
 ![深色模板中心](docs/screenshots/latest/templates-dark.webp)
 
 </details>
 
 ### 项目管理
 
-每个项目独立保存场景与对话；列表中可以打开项目、修改名称。
+每个项目独立保存场景与对话；支持按名称搜索、筛选已打开项目、按最近更新排序，并可直接打开项目、修改名称。
 
 | 多项目列表                                                           | 项目重命名                                                                   |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -193,4 +196,4 @@ npm run check
 
 项目原创代码使用 **[MIT 开源许可证](LICENSE)**，允许使用、修改和分发。Blender、依赖组件、模型服务与上传素材分别保留自身许可与条款，详见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 
-感谢 [Blender](https://www.blender.org/)、[Codex](https://github.com/openai/codex)、[Blender MCP](https://github.com/ahujasid/blender-mcp)、[noVNC](https://github.com/novnc/noVNC)。界面独立实现，视觉参考 [VoiceStudio](https://voicestudio.sh/)。
+感谢 [Blender](https://www.blender.org/)、[Codex](https://github.com/openai/codex)、[Blender MCP](https://github.com/ahujasid/blender-mcp)、[noVNC](https://github.com/novnc/noVNC)。界面独立实现：早期视觉方向参考 [VoiceStudio](https://voicestudio.sh/)，当前工作台按项目所有者的 MRI Data Agent 设计规范统一密度、布局和交互。[本轮改动与验收范围](docs/mri-workbench-upgrade.md)。

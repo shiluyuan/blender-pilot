@@ -106,7 +106,7 @@ Importing a `.blend` library asset appends objects to the current scene. ZIP upl
 
 ## Screenshots
 
-All screenshots below were recaptured on **2026-10-29** from the [reply-focused conversation revision](https://github.com/shiluyuan/blender-pilot/commit/9b4f57598d0d7d036c1559666ee55da2314d9076). The main images show **real Blender 4.0.2 and the current 400px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Layout and acceptance](docs/reply-first-conversation.md).
+All screenshots below were recaptured on **2026-12-01** from the [MRI-inspired workbench revision](https://github.com/shiluyuan/blender-pilot/commit/d018ed44068817303128b6da313b9031414f2363). The main images show **real Blender 4.3.2 and the current 400px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Layout and acceptance](docs/mri-workbench-upgrade.md).
 
 ### Blender + AI copilot
 
@@ -131,23 +131,26 @@ These current sidebar captures use local protocol fixtures to demonstrate typogr
 
 ### Assets and templates
 
-Organize reusable assets, reference them across projects and configure creation recipes.
+Organize reusable assets, reference them across projects and configure creation recipes. Switch between grid previews and a compact list; selection and actions stay consistent across both views.
 
 | Shared library · light                                                                     | Templates · light                                                                                       |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | ![Shared asset categories and import controls](docs/screenshots/latest/library-light.webp) | ![Template parameters, asset references and task preview](docs/screenshots/latest/templates-light.webp) |
 
+![Compact asset list with reusable references](docs/screenshots/latest/library-list-light.webp)
+
 <details>
 <summary>View the dark asset library and templates</summary>
 
 ![Dark asset library](docs/screenshots/latest/library-dark.webp)
+![Dark compact asset list](docs/screenshots/latest/library-list-dark.webp)
 ![Dark template center](docs/screenshots/latest/templates-dark.webp)
 
 </details>
 
 ### Project management
 
-Each project keeps its own scene and conversations. Open and rename projects directly from the list.
+Each project keeps its own scene and conversations. Search by name, filter open projects, sort by recent updates, and rename or open projects directly from the compact list.
 
 | Multiple projects                                                                         | Rename a project                                                                   |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -217,4 +220,4 @@ Roadmap items are plans, not shipped features. Bug reports should include reprod
 
 Blender Pilot's original code is released under the **[MIT License](LICENSE)**. Blender and other dependencies retain their own licenses; model services and uploaded assets have their own terms. [Third-party notices](THIRD_PARTY_NOTICES.md) list upstream components and design references.
 
-Built with [Blender](https://www.blender.org/), [Codex](https://github.com/openai/codex), [Blender MCP](https://github.com/ahujasid/blender-mcp), and [noVNC](https://github.com/novnc/noVNC). The interface is independently implemented with visual inspiration from [VoiceStudio](https://voicestudio.sh/).
+Built with [Blender](https://www.blender.org/), [Codex](https://github.com/openai/codex), [Blender MCP](https://github.com/ahujasid/blender-mcp), and [noVNC](https://github.com/novnc/noVNC). The interface is independently implemented. Its original visual direction referenced [VoiceStudio](https://voicestudio.sh/); the current compact workbench follows the owner’s MRI Data Agent design conventions. [Design scope and verification](docs/mri-workbench-upgrade.md).

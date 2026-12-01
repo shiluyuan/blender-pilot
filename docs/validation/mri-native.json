@@ -1,0 +1,84 @@
+{
+  "passed": true,
+  "codex": "passed",
+  "time": "2026-12-01T09:04:24.071Z",
+  "blender": "4.3.2",
+  "model": "deterministic Responses fixture (not real inference)",
+  "databaseValidation": "PostgreSQL WASM engine over TCP protocol; native PostgreSQL not exercised",
+  "mode": "protocol-fixture",
+  "reusedLiveChecks": false,
+  "imageInputs": 34,
+  "library": {
+    "passed": true,
+    "blender": "4.3.2",
+    "checks": [
+      "selected hierarchy only",
+      "packed texture survives deletion of original",
+      "materials and transforms",
+      "source scene unchanged",
+      "cross-project append",
+      "repeated imports have independent meshes and materials",
+      "scene collection merge",
+      "category/tag search",
+      "favorite survives reload",
+      "empty selection rejected"
+    ],
+    "assetIds": [
+      "b5c00760-7b00-4f78-966e-f825b6f28074",
+      "9c1bb50d-391a-478e-a7b8-77627b700416"
+    ]
+  },
+  "conversationFontAudit": [
+    {
+      "selector": ".chat-header strong",
+      "fonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ]
+    },
+    {
+      "selector": ".chat-reply p",
+      "fonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Regular",
+          "isCustomFont": false,
+          "glyphCount": 35
+        }
+      ]
+    }
+  ],
+  "skills": {
+    "passed": true,
+    "id": "9218d527-093b-487b-9c31-81d4e5c1741e",
+    "sha256": "e62825998712b3da95e519912434499bf23d406544c15802c666a62a3c3ad937",
+    "nativeInput": true,
+    "mcpResource": true
+  },
+  "quality": {
+    "passed": true,
+    "views": 3,
+    "inspectionId": "2918d855-81b9-4a72-8980-ce1546326c1f",
+    "missingReportStatus": "interrupted",
+    "readOnlySceneChanged": false
+  },
+  "checks": [
+    "native MCP",
+    "snapshots",
+    "GLB/glTF/blend exports",
+    "Codex tool calls",
+    "image input",
+    "idempotency",
+    "thread resume",
+    "cancel",
+    "uploaded skill -> native Codex -> MCP resource",
+    "multi-view current inspection",
+    "missing visual report interrupted",
+    "read-only truthful summary",
+    "browser VNC"
+  ]
+}

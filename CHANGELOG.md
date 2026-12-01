@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Workbench refinement · 2026-12-01
+
+- Unified navigation, catalogs, settings, status, dialogs and conversation chrome around the owner's MRI Data Agent design conventions, with compact spacing and consistent light/dark tokens.
+- Added persistent grid/list asset views, project search/filter/sort, keyboard-accessible settings navigation and narrow-screen overflow checks.
+- Split desktop transport into an on-demand chunk with explicit load-failure recovery; retained mounted Blender views across sidebar and page changes.
+- Refreshed both README galleries with current captures, including a real Blender 4.3.2 desktop. See [scope and acceptance](docs/mri-workbench-upgrade.md).
+
 ## 0.1.0 — Initial release
 
 ### Creative workspace
