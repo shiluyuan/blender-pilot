@@ -1,3 +1,5 @@
+import { RecoveryBoundary } from "./components/RecoveryBoundary";
+import { ReferencePicker } from "./resources/ReferencePicker";
 import { Mark } from "./components/Mark";
 import { Login } from "./auth/Login";
 import { PageHeading } from "./components/PageHeading";
@@ -9,7 +11,7 @@ import { ChatWelcome } from "./chat/ChatWelcome";
 import { Modal } from "./components/Modal";
 import { ProjectDialog } from "./projects/ProjectDialog";
 import { requestId } from "./request-id";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Box,
@@ -49,9 +51,7 @@ import {
 import type {
   Project,
   Session,
-  Run,
   Asset,
-  PilotEvent,
   Capture,
   Snapshot,
 } from "../../packages/contracts/index";
@@ -64,7 +64,6 @@ import {
   date,
   upload,
   AUTHENTICATION_REQUIRED,
-  checkAuthentication,
 } from "./api";
 import { LibraryPanel } from "./LibraryPanel";
 import { TemplatesPanel } from "./TemplatesPanel";
@@ -74,7 +73,7 @@ import { ChatComposer } from "./chat/ChatComposer";
 import { ConversationTimeline } from "./chat/ConversationTimeline";
 import { RunView } from "./chat/RunView";
 import { useChatComposer } from "./chat/useChatComposer";
-import { mergePilotEvents } from "./chat/timeline";
+import { useConversationTransport } from "./chat/useConversationTransport";
 import { documentMime } from "../../packages/contracts/attachments";
 
 import { useSystemHealth } from "./useSystemHealth";
@@ -112,13 +111,13 @@ function App() {
     [assetKind, setAssetKind] = useState("all"),
     [assetView, setAssetView] = useState("grid"),
     [snapshots, setSnapshots] = useState<Snapshot[]>([]);
-  const { runs, events, setRuns, setEvents } = useConversationState(
+  const { runs, events, setRuns, setTranscript } = useConversationState(
     session?.id,
     auth === true,
   );
-  const runsRef = useRef(runs);
-  runsRef.current = runs;
   const pendingProject = useRef<string | undefined>(undefined);
+  const sessionCreation = useRef(false);
+  const [creatingSession, setCreatingSession] = useState(false);
   const {
     health,
     loading: healthLoading,
@@ -181,7 +180,7 @@ function App() {
     draftRef = useRef<HTMLTextAreaElement>(null),
     sessionRef = useRef<string | undefined>(undefined);
   sessionRef.current = session?.id;
-  const [streamStates, setStreamStates] = useState<Record<string, string>>({});
+
   const notify = useCallback((s: string) => setToast(s), []);
   const chat = useChatComposer({
     authenticated: auth === true,
@@ -283,29 +282,15 @@ function App() {
     },
     [busy, loadSnapshots, notify],
   );
-  const loadRuns = useCallback(async () => {
-    if (!session) return;
-    const id = session.id;
-    const baseline = new Map(runsRef.current.map((run) => [run.id, run]));
-    const result = await api<Run[]>(`/sessions/${id}/runs`);
-    if (sessionRef.current === id)
-      setRuns((current) => {
-        const byId = new Map(result.map((r) => [r.id, r]));
-        // Preserve updates received while this refresh was in flight. Cached
-        // statuses otherwise yield to the fresh server receipt.
-        for (const run of current)
-          if (!byId.has(run.id) || baseline.get(run.id) !== run)
-            byId.set(run.id, run);
-        return [...byId.values()].sort((a, b) =>
-          a.createdAt.localeCompare(b.createdAt),
-        );
-      });
-  }, [session?.id]);
-  useEffect(() => {
-    sessionRef.current = session?.id;
-    if (auth === true && session)
-      void loadRuns().catch((error) => notify(String(error)));
-  }, [session?.id, auth]);
+  const conversationTransport = useConversationTransport({
+    session,
+    authenticated: auth === true,
+    setTranscript,
+    onSettled: () => {
+      void loadHealth();
+      void loadSnapshots();
+    },
+  });
   const chooseProject = async (p: Project, resumeSession?: string) => {
     if (pendingProject.current === p.id) return;
     if (
@@ -414,89 +399,6 @@ function App() {
     void loadSnapshots().catch(() => {});
   }, [loadAssets, loadSnapshots]);
   useEffect(() => {
-    if (!auth || !session) return;
-    const sourceList: EventSource[] = [];
-    let disposed = false;
-    const boundSession = session.id;
-    for (const run of runs) {
-      if (
-        events[run.id]?.some(
-          (e) =>
-            e.type === "run.status" && terminal.has(e.payload.status as any),
-        )
-      )
-        continue;
-      const es = new EventSource(
-        `/api/runs/${run.id}/events?after=${events[run.id]?.at(-1)?.seq || 0}`,
-      );
-      sourceList.push(es);
-      es.onopen = () => {
-        if (sessionRef.current === boundSession)
-          setStreamStates((s) => ({ ...s, [run.id]: "live" }));
-      };
-      es.onerror = () => {
-        if (disposed) return;
-        if (sessionRef.current === boundSession)
-          setStreamStates((s) => ({ ...s, [run.id]: "reconnecting" }));
-        void checkAuthentication();
-      };
-      es.onmessage = (e) => {
-        if (sessionRef.current !== boundSession) return;
-        const item = JSON.parse(e.data) as PilotEvent;
-        setEvents((current) => {
-          const prev = current[run.id] || [];
-          if (prev.some((x) => x.seq === item.seq)) return current;
-          return { ...current, [run.id]: mergePilotEvents(prev, [item]) };
-        });
-        if (item.type === "run.status") {
-          if (terminal.has(item.payload.status as any)) void loadHealth();
-          setRuns((current) =>
-            current.map((r) =>
-              r.id === run.id
-                ? {
-                    ...r,
-                    status: item.payload.status as any,
-                    verification: String(
-                      item.payload.verification || r.verification,
-                    ),
-                    error: item.payload.error as string,
-                  }
-                : r,
-            ),
-          );
-        }
-      };
-      es.addEventListener("auth.expired", () => {
-        es.close();
-        if (!disposed) void checkAuthentication();
-      });
-      es.addEventListener("done", (event) => {
-        // A dispatch failure can finish a queued run before worker events exist.
-        try {
-          const finalRun = JSON.parse((event as MessageEvent).data).run as
-            Run | undefined;
-          if (
-            finalRun?.id === run.id &&
-            finalRun.sessionId === boundSession &&
-            sessionRef.current === boundSession
-          )
-            setRuns((current) =>
-              current.map((r) => (r.id === run.id ? finalRun : r)),
-            );
-        } catch {
-          /* Legacy completion frames have no final receipt. */
-        }
-        es.close();
-        void loadSnapshots();
-        void loadHealth();
-      });
-    }
-    return () => {
-      disposed = true;
-      sourceList.forEach((s) => s.close());
-    };
-  }, [runs.map((r) => r.id).join(","), session?.id, auth]);
-  useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "j") {
         e.preventDefault();
@@ -507,16 +409,23 @@ function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   const newSession = async () => {
-    if (!project || opening) return;
+    if (!project || opening || sessionCreation.current) return;
+    sessionCreation.current = true;
+    setCreatingSession(true);
     const boundProject = project.id;
-    const s = await post<Session>(`/projects/${boundProject}/sessions`);
-    if (currentProject.current !== boundProject) return;
-    setSessions((current) => [s, ...current]);
-    setSession(s);
-    setModal(null);
+    try {
+      const s = await post<Session>(`/projects/${boundProject}/sessions`);
+      if (currentProject.current !== boundProject) return;
+      setSessions((current) => [s, ...current]);
+      setSession(s);
+      setModal(null);
+    } finally {
+      sessionCreation.current = false;
+      setCreatingSession(false);
+    }
   };
   const send = async () => {
-    if (!busy && !opening) await chat.send();
+    if (!busy && !opening && !sessionCreation.current) await chat.send();
   };
   const capture = async () => {
     if (!project || opening) return;
@@ -972,41 +881,43 @@ function App() {
               />
             )}
             {page === "library" && (
-              <LibraryPanel
-                projectId={project?.id}
-                busy={busy || !!opening}
-                notify={notify}
-                onUse={(selected) => {
-                  if (opening) {
-                    notify("正在切换项目，请稍候再引用素材");
-                    return;
-                  }
-                  if (
-                    attachments.length +
-                      selected.filter(
-                        (a) => !attachments.some((p) => p.id === a.id),
-                      ).length >
-                    12
-                  ) {
-                    notify("每次对话最多引用 12 项，请减少选择");
-                    return;
-                  }
-                  setAttachments((prev) =>
-                    [
-                      ...prev,
-                      ...selected
-                        .filter((a) => !prev.some((p) => p.id === a.id))
-                        .map((a) => ({
-                          id: a.id,
-                          name: a.name,
-                          kind: "library",
-                        })),
-                    ].slice(0, 12),
-                  );
-                  setPage("studio");
-                  setPanel(true);
-                }}
-              />
+              <RecoveryBoundary title="素材中心" resetKey={project?.id}>
+                <LibraryPanel
+                  projectId={project?.id}
+                  busy={busy || !!opening}
+                  notify={notify}
+                  onUse={(selected) => {
+                    if (opening) {
+                      notify("正在切换项目，请稍候再引用素材");
+                      return;
+                    }
+                    if (
+                      attachments.length +
+                        selected.filter(
+                          (a) => !attachments.some((p) => p.id === a.id),
+                        ).length >
+                      12
+                    ) {
+                      notify("每次对话最多引用 12 项，请减少选择");
+                      return;
+                    }
+                    setAttachments((prev) =>
+                      [
+                        ...prev,
+                        ...selected
+                          .filter((a) => !prev.some((p) => p.id === a.id))
+                          .map((a) => ({
+                            id: a.id,
+                            name: a.name,
+                            kind: "library",
+                          })),
+                      ].slice(0, 12),
+                    );
+                    setPage("studio");
+                    setPanel(true);
+                  }}
+                />
+              </RecoveryBoundary>
             )}
             {page === "templates" && (
               <TemplatesPanel
@@ -1379,46 +1290,77 @@ function App() {
             <>
               <ChatPanel
                 sessionTitle={session?.title || "新对话"}
-                reconnecting={
-                  !!active && streamStates[active.id] === "reconnecting"
-                }
-                canCreate={!!project && !opening}
+                reconnecting={conversationTransport.status === "reconnecting"}
+                canCreate={!!project && !opening && !creatingSession}
                 onHistory={() => setModal("sessions")}
                 onNew={() => void action(newSession)}
                 onClose={() => setPanel(false)}
               >
-                <ConversationTimeline
-                  sessionId={session?.id}
-                  version={
-                    runs.length +
-                    ":" +
-                    Object.values(events).reduce(
-                      (n, list) => n + list.length,
-                      0,
-                    )
-                  }
+                <RecoveryBoundary
+                  title="对话记录"
+                  resetKey={session?.id}
+                  onRetry={conversationTransport.retry}
                 >
-                  {!runs.length && (
-                    <ChatWelcome
-                      onSuggestion={(text) => {
-                        setDraft(text);
-                        draftRef.current?.focus();
-                      }}
-                      onTemplates={() => setPage("templates")}
-                    />
-                  )}
-                  {runs.map((run) => (
-                    <RunView
-                      key={run.id}
-                      run={run}
-                      events={events[run.id] || []}
-                      lightbox={setLightbox}
-                      busy={busy || !!opening}
-                      onRestoreSnapshot={restoreSnapshot}
-                    />
-                  ))}
-                </ConversationTimeline>
+                  <ConversationTimeline
+                    sessionId={session?.id}
+                    firstItemId={runs[0]?.id}
+                    version={
+                      runs.length +
+                      ":" +
+                      Object.values(events).reduce(
+                        (n, list) => n + list.length,
+                        0,
+                      )
+                    }
+                  >
+                    {conversationTransport.error && (
+                      <div className="conversation-error" role="alert">
+                        {conversationTransport.error}
+                        <button onClick={conversationTransport.retry}>
+                          重新同步
+                        </button>
+                      </div>
+                    )}
+                    {conversationTransport.before && (
+                      <button
+                        className="history-load"
+                        disabled={conversationTransport.loadingOlder}
+                        onClick={() => void conversationTransport.loadOlder()}
+                      >
+                        {conversationTransport.loadingOlder
+                          ? "正在加载…"
+                          : "加载更早的对话"}
+                      </button>
+                    )}
+                    {!runs.length &&
+                      conversationTransport.status === "loading" && (
+                        <p role="status">正在读取对话…</p>
+                      )}
+                    {!runs.length &&
+                      conversationTransport.status !== "loading" && (
+                        <ChatWelcome
+                          onSuggestion={(text) => {
+                            setDraft(text);
+                            draftRef.current?.focus();
+                          }}
+                          onTemplates={() => setPage("templates")}
+                        />
+                      )}
+                    {runs.map((run) => (
+                      <RunView
+                        key={run.id}
+                        run={run}
+                        events={events[run.id] || []}
+                        lightbox={setLightbox}
+                        busy={busy || !!opening}
+                        onRestoreSnapshot={restoreSnapshot}
+                      />
+                    ))}
+                  </ConversationTimeline>
+                </RecoveryBoundary>
                 <ChatComposer
+                  key={session?.id}
+                  history={runs.map((run) => run.prompt)}
                   draft={draft}
                   setDraft={setDraft}
                   attachments={attachments}
@@ -1426,8 +1368,16 @@ function App() {
                   outbox={chat.outbox}
                   busy={busy}
                   loading={chat.loading}
-                  disabled={!project || !session || !!opening}
-                  disabledReason={opening ? "正在切换项目，请稍候…" : undefined}
+                  disabled={
+                    !project || !session || !!opening || creatingSession
+                  }
+                  disabledReason={
+                    opening
+                      ? "正在切换项目，请稍候…"
+                      : creatingSession
+                        ? "正在创建对话…"
+                        : undefined
+                  }
                   model={health?.model?.model}
                   status={
                     active ? labels[active.status] : "项目中有任务正在运行"
@@ -1591,54 +1541,18 @@ function App() {
           </button>
         </Modal>
       )}
-      {modal === "attach" && (
-        <Modal title="引用项目资源" onClose={() => setModal(null)}>
-          <p className="muted">引用供模型理解；需要导入时，再明确告诉助手。</p>
-          <div className="attach-list">
-            {assets.map((a) => (
-              <button
-                key={a.id}
-                onClick={() => {
-                  setAttachments((prev) =>
-                    prev.some((x) => x.id === a.id)
-                      ? prev
-                      : [
-                          ...prev,
-                          {
-                            id: a.id,
-                            name: a.name,
-                            kind: "asset",
-                            mime: a.mime,
-                            documentInfo: a.documentInfo,
-                          },
-                        ],
-                  );
-                  setModal(null);
-                }}
-              >
-                {a.previewPath ? (
-                  <img src={fileUrl("asset", a.id, true)} />
-                ) : (
-                  <FileBox size={24} />
-                )}
-                <span>
-                  {a.name}
-                  <small>{bytes(a.size)}</small>
-                </span>
-                <Plus size={16} />
-              </button>
-            ))}
-          </div>
-          <button
-            className="full"
-            onClick={() => {
-              setModal(null);
-              setPage("assets");
-            }}
-          >
-            打开完整资源库
-          </button>
-        </Modal>
+      {modal === "attach" && project && (
+        <ReferencePicker
+          key={session?.id}
+          projectId={project.id}
+          attachments={attachments}
+          uploads={chat.uploads.length}
+          onChange={setAttachments}
+          onClose={() => {
+            setModal(null);
+            requestAnimationFrame(() => draftRef.current?.focus());
+          }}
+        />
       )}
       {modal === "export" && (
         <Modal title="导出场景" onClose={() => setModal(null)}>

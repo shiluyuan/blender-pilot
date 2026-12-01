@@ -5,9 +5,10 @@ import {
   useState,
   type SetStateAction,
 } from "react";
-import type { PilotEvent, Run } from "../../../packages/contracts/index";
+import type { Run } from "../../../packages/contracts/index";
 
-type Transcript = { runs: Run[]; events: Record<string, PilotEvent[]> };
+export type { ConversationTranscript as Transcript } from "../../../packages/conversation/state";
+import type { ConversationTranscript as Transcript } from "../../../packages/conversation/state";
 const empty: Transcript = { runs: [], events: {} };
 const MAX_SESSIONS = 6;
 const MAX_CACHED_EVENTS = 5000;
@@ -78,9 +79,28 @@ export function useConversationState(
     },
     [sessionId, authenticated],
   );
+  const setTranscript = useCallback(
+    (action: SetStateAction<Transcript>) => {
+      if (!sessionId || !authenticated) return;
+      setCache((previous) => {
+        if (
+          !owner.current.authenticated ||
+          owner.current.sessionId !== sessionId
+        )
+          return previous;
+        const current = previous.get(sessionId) || empty;
+        const next = typeof action === "function" ? action(current) : action;
+        return next === current
+          ? previous
+          : new Map(previous).set(sessionId, next);
+      });
+    },
+    [sessionId, authenticated],
+  );
   return {
     ...(authenticated && sessionId ? cache.get(sessionId) || empty : empty),
     setRuns,
     setEvents,
+    setTranscript,
   };
 }

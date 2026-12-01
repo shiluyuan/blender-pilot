@@ -114,6 +114,19 @@ export class Store {
     );
     return result.rows.map((r) => r.data);
   }
+  async hasActiveRun(projectId: string) {
+    const result = await this.db.query(
+      `SELECT 1 FROM ${this.table("run")} WHERE project_id=$1 AND status IN ('queued','running','cancelling') LIMIT 1`,
+      [projectId],
+    );
+    return !!result.rowCount;
+  }
+  async reconcilingRuns(): Promise<Run[]> {
+    const result = await this.db.query<{ data: Run }>(
+      `SELECT data FROM ${this.table("run")} WHERE status IN ('queued','running','cancelling') OR (status='interrupted' AND data->>'error' LIKE '任务提交%') ORDER BY created_at DESC,id`,
+    );
+    return result.rows.map((row) => row.data);
+  }
   async delete(kind: string, id: string) {
     await this.db.query(`DELETE FROM ${this.table(kind)} WHERE id=$1`, [id]);
   }

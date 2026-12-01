@@ -943,3 +943,62 @@
     max-width: 160px;
   }
 }
+
+/* Each task owns a bounded process area; the reply stays in the transcript. */
+.process-stream-wrap {
+  position: relative;
+}
+.process-stream {
+  max-height: 240px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  overflow-anchor: none;
+}
+.process-follow {
+  position: sticky;
+  bottom: 0;
+  margin: 3px auto;
+  padding: 2px 6px;
+  min-height: 23px;
+  font-size: 11px;
+  background: var(--panel);
+}
+.history-load {
+  display: flex;
+  margin: 0 auto 8px;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+.conversation-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  margin: 0 0 8px;
+  border: 1px solid var(--error);
+  color: var(--error);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.conversation-error button {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.panel-recovery {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 16px;
+  font-size: 12px;
+}
+.panel-recovery p {
+  color: var(--muted);
+  margin: 0 0 4px;
+}

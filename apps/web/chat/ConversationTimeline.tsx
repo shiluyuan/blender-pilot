@@ -9,10 +9,12 @@ import { ArrowDown } from "lucide-react";
 
 export function ConversationTimeline({
   sessionId,
+  firstItemId,
   version,
   children,
 }: {
   sessionId?: string;
+  firstItemId?: string;
   version: string | number;
   children: ReactNode;
 }) {
@@ -22,6 +24,12 @@ export function ConversationTimeline({
     userScroll = useRef(false),
     direction = useRef<"up" | "down" | undefined>(undefined),
     lastTop = useRef(0);
+  const previous = useRef<{
+    sessionId?: string;
+    firstItemId?: string;
+    height: number;
+    top: number;
+  }>({ height: 0, top: 0 });
   const [away, setAway] = useState(false);
   const goBottom = () => {
     const node = viewport.current;
@@ -37,8 +45,26 @@ export function ConversationTimeline({
     goBottom();
   }, [sessionId]);
   useLayoutEffect(() => {
-    if (follow.current) goBottom();
-  }, [version]);
+    const node = viewport.current,
+      old = previous.current;
+    if (!node) return;
+    if (
+      old.sessionId === sessionId &&
+      old.firstItemId &&
+      firstItemId !== old.firstItemId
+    ) {
+      follow.current = false;
+      node.scrollTop = old.top + node.scrollHeight - old.height;
+      lastTop.current = node.scrollTop;
+      setAway(true);
+    } else if (follow.current) goBottom();
+    previous.current = {
+      sessionId,
+      firstItemId,
+      height: node.scrollHeight,
+      top: node.scrollTop,
+    };
+  }, [version, firstItemId, sessionId]);
   useEffect(() => {
     const node = content.current;
     if (!node) return;
@@ -118,6 +144,8 @@ export function ConversationTimeline({
             setAway(false);
             return;
           }
+          previous.current.top = node.scrollTop;
+          previous.current.height = node.scrollHeight;
           const bottom =
             node.scrollHeight - node.clientHeight - node.scrollTop < 24;
           const moved = node.scrollTop - lastTop.current;

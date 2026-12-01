@@ -762,8 +762,27 @@ try {
     await page
       .getByRole("button", { name: "清除素材选择", exact: true })
       .click();
+    await page.getByLabel("选择本页全部素材", { exact: true }).check();
+    assert.equal(
+      await page.locator(".resource-table tbody input:checked").count(),
+      4,
+    );
+    await page.getByLabel("选择本页全部素材", { exact: true }).uncheck();
+    const rowChecks = page.locator(
+      '.resource-table tbody input[type="checkbox"]',
+    );
+    await rowChecks.nth(0).check();
+    await rowChecks.nth(2).click({ modifiers: ["Shift"] });
+    assert.equal(
+      await page.locator(".resource-table tbody input:checked").count(),
+      3,
+    );
+    await page
+      .getByRole("button", { name: "清除素材选择", exact: true })
+      .click();
+    pass("素材表格本页全选、取消全选和 Shift 连续范围选择均通过");
     const libraryDensity = await page
-      .locator(".library-card")
+      .locator(".resource-table tbody tr")
       .first()
       .evaluate((node) => ({
         height: node.getBoundingClientRect().height,
@@ -787,13 +806,18 @@ try {
     );
     await page.getByLabel("搜索素材", { exact: true }).fill("木质休闲椅");
     await wait(
-      async () => (await page.locator(".library-card").count()) === 1,
+      async () =>
+        (await page.locator(".resource-table tbody tr").count()) === 1,
       "library search settled",
     );
-    assert.match(await page.locator(".library-card").innerText(), /木质休闲椅/);
+    assert.match(
+      await page.locator(".resource-table tbody tr").innerText(),
+      /木质休闲椅/,
+    );
     await page.getByLabel("搜索素材", { exact: true }).fill("");
     await wait(
-      async () => (await page.locator(".library-card").count()) === 4,
+      async () =>
+        (await page.locator(".resource-table tbody tr").count()) === 4,
       "all library assets restored",
     );
     pass(

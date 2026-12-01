@@ -726,6 +726,20 @@ try {
     }
     await fontSession.detach();
     if (!liveSettings && !skipCodex) {
+      fixture!.reset();
+      // Capture a newly completed real scene operation. Failure/cancellation
+      // scenarios above remain in their own conversation and journal.
+      await page.getByRole("button", { name: "新建对话", exact: true }).click();
+      await page.locator(".chat-welcome").waitFor();
+      await page
+        .getByLabel("消息输入", { exact: true })
+        .fill("在当前场景添加绿色球体，保留原有物体并截图检查。");
+      await page.getByRole("button", { name: "发送消息", exact: true }).click();
+      await page.locator(".run-badge.succeeded").waitFor({ timeout: 60000 });
+      assert.equal(await page.locator(".conversation-turn").count(), 1);
+      console.log(
+        "PASS fresh browser conversation → native Codex → MCP → Blender → session stream",
+      );
       const firstTurn = page.locator(".conversation-turn").first();
       await firstTurn
         .locator(".chat-reply")
@@ -803,16 +817,18 @@ try {
       .click();
     await page.getByLabel("描述", { exact: true }).fill("浏览器编辑的复用素材");
     await page.getByRole("button", { name: "保存素材", exact: true }).click();
-    await page.getByText("浏览器编辑的复用素材", { exact: true }).waitFor();
+    await page.getByTitle("浏览器编辑的复用素材", { exact: true }).waitFor();
     const libCard = page
-      .locator(".library-card")
+      .locator(".resource-table tbody tr")
       .filter({ hasText: "木质座椅" });
-    await libCard.getByRole("button", { name: "导入", exact: true }).click();
+    await libCard
+      .getByRole("button", { name: "导入 木质座椅", exact: true })
+      .click();
     await page
       .getByText("已作为独立副本导入当前项目", { exact: true })
       .waitFor();
     await libCard
-      .getByRole("button", { name: "对话引用", exact: true })
+      .getByRole("button", { name: "引用 木质座椅", exact: true })
       .click();
     await page
       .locator(".attachments")

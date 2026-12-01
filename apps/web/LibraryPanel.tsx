@@ -1,3 +1,6 @@
+import { LibraryCollection } from "./resources/LibraryCollection";
+import { selectPage, selectResources } from "./resources/selection";
+import "./resources/resources.css";
 import { LIBRARY_ACCEPT } from "../../packages/contracts/asset-formats";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,10 +10,8 @@ import {
   Save,
   FolderOpen,
   Download,
-  MoreHorizontal,
   X,
   RefreshCw,
-  MessageSquare,
   Users,
   Layers3,
   Palette,
@@ -18,7 +19,7 @@ import {
   Upload,
   ExternalLink,
 } from "lucide-react";
-import { api, post, bytes, date, upload } from "./api";
+import { api, post, upload } from "./api";
 import { ViewModeToggle } from "./components/ViewModeToggle";
 import type { LibraryAsset } from "../../packages/contracts/library";
 const categories = [
@@ -41,7 +42,7 @@ export function LibraryPanel({
   notify: (text: string) => void;
 }) {
   const [view, setView] = useState<"grid" | "list">(() =>
-    localStorage.getItem("pilot-library-view") === "list" ? "list" : "grid",
+    localStorage.getItem("pilot-library-view") === "grid" ? "grid" : "list",
   );
   useEffect(() => {
     localStorage.setItem("pilot-library-view", view);
@@ -66,6 +67,7 @@ export function LibraryPanel({
   useEffect(() => {
     if (uploading) uploadDialog.current?.showModal();
   }, [uploading]);
+  const selectionAnchor = useRef<string | undefined>(undefined);
   const request = useRef(0),
     dialog = useRef<HTMLDialogElement>(null),
     previewDialog = useRef<HTMLDialogElement>(null);
@@ -77,16 +79,32 @@ export function LibraryPanel({
   }, [preview]);
   useEffect(() => {
     const seq = ++request.current;
+    const controller = new AbortController();
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
       void api(
         `/library?search=${encodeURIComponent(search)}&category=${category}&favorite=${favorite}&page=${page}`,
+        {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(30000),
+          ]),
+        },
       )
         .then((r) => {
           if (seq === request.current) {
             setItems(r.items);
             setTotal(r.total);
+            setSelected((current) =>
+              current.map(
+                (item) =>
+                  r.items.find((row: LibraryAsset) => row.id === item.id) ||
+                  item,
+              ),
+            );
+            if (page > 0 && page * 60 >= r.total)
+              setPage(Math.max(0, Math.ceil(r.total / 60) - 1));
           }
         })
         .catch((e) => {
@@ -99,6 +117,7 @@ export function LibraryPanel({
     return () => {
       clearTimeout(timer);
       request.current++;
+      controller.abort();
     };
   }, [search, category, favorite, page, revision, busy]);
   const run = async (fn: () => Promise<unknown>, message?: string) => {
@@ -118,9 +137,9 @@ export function LibraryPanel({
     <div className="page-content library-page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">SHARED LIBRARY</div>
-          <h1>素材库</h1>
-          <p>所有项目共享。选择素材，组合场景，再把新的创作保存回来。</p>
+          <h1>
+            素材中心 <span className="resource-scope">所有项目共享</span>
+          </h1>
         </div>
         <div className="heading-actions">
           <button
@@ -141,11 +160,6 @@ export function LibraryPanel({
             <Save size={15} />从 Blender 保存
           </button>
         </div>
-      </div>
-      <div className="library-context">
-        <Layers3 size={15} />
-        <span>全局素材库</span>
-        <span className="muted">导入为独立副本 · 原始素材保留</span>
       </div>
       <div className="library-layout">
         <aside className="library-categories" aria-label="素材分类">
@@ -176,7 +190,7 @@ export function LibraryPanel({
             <Star size={16} />
             我的收藏
           </button>
-          <small>也可以把项目「资源库」中的文件加入此库。</small>
+
           <hr />
           <div className="section-label">查找外部素材</div>
           {[
@@ -195,15 +209,23 @@ export function LibraryPanel({
               <ExternalLink size={12} />
             </a>
           ))}
-          <small>
-            前往原站下载或购买，再上传文件。使用范围遵循原素材许可。
-          </small>
         </aside>
         <section
           className="library-results"
           aria-label="素材列表"
           aria-busy={loading}
         >
+          <div className="resource-location">
+            <Layers3 size={13} />
+            <span>共享素材</span>
+            <span>/</span>
+            <strong>
+              {favorite
+                ? "我的收藏"
+                : categories.find((c) => c[0] === category)?.[1]}
+            </strong>
+            <small>导入独立副本</small>
+          </div>
           <div className="filterbar">
             <div className="search">
               <Search size={15} />
@@ -231,8 +253,16 @@ export function LibraryPanel({
           </div>
           {!!selected.length && (
             <div className="selection-bar">
-              <span>已选 {selected.length} 项</span>
-              <button disabled={!projectId} onClick={() => onUse(selected)}>
+              <span>已选 {selected.length} 项（跨页保留）</span>
+              <button
+                disabled={!projectId || selected.length > 12}
+                title={
+                  selected.length > 12
+                    ? "每轮最多引用 12 项，请减少选择"
+                    : "添加到当前对话"
+                }
+                onClick={() => onUse(selected)}
+              >
                 引用选中素材
               </button>
               <button
@@ -240,16 +270,18 @@ export function LibraryPanel({
                 onClick={() =>
                   void run(async () => {
                     const result: string[] = [];
+                    const failed: LibraryAsset[] = [];
                     for (const a of selected) {
                       try {
                         await post(`/library/${a.id}/import`, { projectId });
                         result.push(`已导入：${a.name}`);
                       } catch (e) {
+                        failed.push(a);
                         result.push(`失败：${a.name} — ${String(e)}`);
                       }
                     }
                     setReceipt(result);
-                    setSelected([]);
+                    setSelected(failed);
                   })
                 }
               >
@@ -266,6 +298,13 @@ export function LibraryPanel({
           )}
           {!!receipt.length && (
             <div className="operation-receipt" role="status">
+              <button
+                className="icon receipt-dismiss"
+                aria-label="关闭操作结果"
+                onClick={() => setReceipt([])}
+              >
+                <X size={12} />
+              </button>
               {receipt.map((r, i) => (
                 <p key={i}>{r}</p>
               ))}
@@ -282,118 +321,47 @@ export function LibraryPanel({
             </div>
           ) : (
             <>
-              <div
-                className={"asset-collection library-collection " + view}
-                data-testid="library-collection"
-              >
-                {items.map((a) => (
-                  <article
-                    className={
-                      "asset-card library-card " +
-                      (selected.some((x) => x.id === a.id) ? "is-selected" : "")
-                    }
-                    key={a.id}
-                  >
-                    <input
-                      type="checkbox"
-                      className="asset-select"
-                      aria-label={`选择 ${a.name}`}
-                      checked={selected.some((x) => x.id === a.id)}
-                      onChange={(e) =>
-                        setSelected((prev) =>
-                          e.target.checked
-                            ? [...prev, a]
-                            : prev.filter((x) => x.id !== a.id),
-                        )
-                      }
-                    />
-                    <button
-                      className="asset-preview"
-                      aria-label={`预览 ${a.name}`}
-                      disabled={!a.previewPath}
-                      onClick={() => setPreview(a)}
-                    >
-                      {a.previewPath ? (
-                        <img
-                          src={`/api/library/${a.id}/file?preview=true`}
-                          alt={a.name}
-                        />
-                      ) : (
-                        <Box size={42} strokeWidth={1} />
-                      )}
-                      <span className="file-ext">
-                        {categories.find((c) => c[0] === a.category)?.[1]}
-                      </span>
-                    </button>
-                    <div className="asset-info">
-                      <strong title={a.name}>{a.name}</strong>
-                      <p className="library-description">
-                        {a.description ||
-                          (a.source === "blender"
-                            ? `${a.objectNames.length} 个对象 · Blender 集合`
-                            : a.package
-                              ? `ZIP 素材包 · ${a.package.files} 个文件 · ${a.package.entry}`
-                              : "上传素材")}
-                      </p>
-                      <small>
-                        {bytes(a.size)}
-                        <span>·</span>
-                        {date(a.createdAt)}
-                      </small>
-                      <div className="tags">
-                        {a.tags.slice(0, 4).map((t) => (
-                          <span key={t}>{t}</span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="asset-actions">
-                      <button
-                        disabled={!projectId || busy || working}
-                        onClick={() =>
-                          void run(
-                            () =>
-                              post(`/library/${a.id}/import`, { projectId }),
-                            "已作为独立副本导入当前项目",
-                          )
-                        }
-                      >
-                        <Box size={13} />
-                        导入
-                      </button>
-                      <button disabled={!projectId} onClick={() => onUse([a])}>
-                        <MessageSquare size={13} />
-                        对话引用
-                      </button>
-                      <button
-                        className="icon"
-                        aria-label={`${a.favorite ? "取消收藏" : "收藏"} ${a.name}`}
-                        aria-pressed={a.favorite}
-                        disabled={working}
-                        onClick={() =>
-                          void run(() =>
-                            api(`/library/${a.id}`, {
-                              method: "PATCH",
-                              body: JSON.stringify({ favorite: !a.favorite }),
-                            }),
-                          )
-                        }
-                      >
-                        <Star
-                          size={14}
-                          fill={a.favorite ? "currentColor" : "none"}
-                        />
-                      </button>
-                      <button
-                        className="icon"
-                        aria-label={`编辑 ${a.name}`}
-                        onClick={() => setEditing(a)}
-                      >
-                        <MoreHorizontal size={16} />
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <LibraryCollection
+                items={items}
+                selected={selected}
+                view={view}
+                disabled={working || loading}
+                canUse={!!projectId}
+                canImport={!!projectId && !busy}
+                onSelect={(asset, checked, range) => {
+                  setSelected((current) =>
+                    selectResources(
+                      current,
+                      items,
+                      asset,
+                      checked,
+                      selectionAnchor.current,
+                      range,
+                    ),
+                  );
+                  if (!range) selectionAnchor.current = asset.id;
+                }}
+                onSelectPage={(checked) =>
+                  setSelected((current) => selectPage(current, items, checked))
+                }
+                onPreview={setPreview}
+                onEdit={setEditing}
+                onUse={(asset) => onUse([asset])}
+                onImport={(asset) =>
+                  void run(
+                    () => post(`/library/${asset.id}/import`, { projectId }),
+                    "已作为独立副本导入当前项目",
+                  )
+                }
+                onFavorite={(asset) =>
+                  void run(() =>
+                    api(`/library/${asset.id}`, {
+                      method: "PATCH",
+                      body: JSON.stringify({ favorite: !asset.favorite }),
+                    }),
+                  )
+                }
+              />
               {!items.length && (
                 <div className="library-empty">
                   <Layers3 size={38} strokeWidth={1} />
@@ -411,7 +379,7 @@ export function LibraryPanel({
               )}
               <div className="pagination">
                 <button
-                  disabled={page === 0}
+                  disabled={loading || page === 0}
                   onClick={() => setPage((x) => x - 1)}
                 >
                   上一页
@@ -420,7 +388,7 @@ export function LibraryPanel({
                   {page + 1} / {Math.max(1, Math.ceil(total / 60))}
                 </span>
                 <button
-                  disabled={(page + 1) * 60 >= total}
+                  disabled={loading || (page + 1) * 60 >= total}
                   onClick={() => setPage((x) => x + 1)}
                 >
                   下一页

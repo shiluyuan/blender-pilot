@@ -1,7 +1,8 @@
+import { registerConversationRoutes } from "./conversations/routes.js";
 import { ProjectService } from "./projects.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { MODEL_EXTENSIONS } from "../../packages/contracts/asset-formats.js";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import staticPlugin from "@fastify/static";
 import { WebSocket, WebSocketServer } from "ws";
@@ -13,7 +14,6 @@ import {
   readFile,
   writeFile,
   stat,
-  rename,
   unlink,
   statfs,
   open,
@@ -252,8 +252,7 @@ export async function buildApp(options: AppOptions) {
     }
   };
   const ensureIdle = async (projectId: string) => {
-    const runs = await store.list<Run>("run");
-    if (runs.some((r) => r.projectId === projectId && !terminal.has(r.status)))
+    if (await store.hasActiveRun(projectId))
       throw fail("已有任务正在运行，请先停止或等待完成", 409);
   };
   app.get("/api/ready", async (_req, reply) => {
@@ -551,11 +550,15 @@ export async function buildApp(options: AppOptions) {
     await store.put("session", s.id, s);
     return s;
   });
+  registerConversationRoutes(app, store, authentication);
   app.get("/api/sessions/:id/runs", async (req) => {
     const id = idSchema.parse((req.params as any).id);
-    return (await store.list<Run>("run"))
-      .filter((r) => r.sessionId === id)
-      .reverse();
+    return (
+      await store.db.query<{ data: Run }>(
+        `SELECT data FROM ${store.db.table("runs")} WHERE session_id=$1 ORDER BY created_at,id`,
+        [id],
+      )
+    ).rows.map((row) => row.data);
   });
   app.get("/api/sessions/:id/requests/:requestId", async (req) => {
     const sid = idSchema.parse((req.params as any).id);
@@ -1314,12 +1317,7 @@ export async function buildApp(options: AppOptions) {
     if (syncing) return;
     syncing = true;
     try {
-      const runs = await store.list<Run>("run");
-      const pending = runs.filter(
-        (r) =>
-          !terminal.has(r.status) ||
-          (r.status === "interrupted" && r.error?.startsWith("任务提交")),
-      );
+      const pending = await store.reconcilingRuns();
       // Status/event reads and idempotent cancellation messages should be quick.
       // They must not inherit the longer deadline for Blender scene mutations.
       const reconcileTimeoutMs = 5000;

@@ -107,4 +107,41 @@ CREATE TABLE project_skills (
 );
 `,
   },
+  {
+    version: 5,
+    sql: `
+ALTER TABLE sessions ADD COLUMN event_cursor bigint NOT NULL DEFAULT 0;
+CREATE TABLE conversation_events (
+ session_id text NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+ cursor bigint NOT NULL, run_id text NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+ kind text NOT NULL CHECK(kind IN ('run','event')), data jsonb NOT NULL,
+ PRIMARY KEY(session_id,cursor)
+);
+-- Historical events stay in their original journal. New snapshots read both
+-- runs and that journal at a consistent watermark; no destructive backfill.
+CREATE FUNCTION record_conversation_change() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
+DECLARE sid text; rid text; next_cursor bigint;
+BEGIN
+ IF TG_TABLE_NAME = 'runs' THEN
+  sid := NEW.session_id; rid := NEW.id;
+  IF TG_OP = 'UPDATE' AND OLD.data = NEW.data THEN RETURN NEW; END IF;
+ ELSE
+  rid := NEW.run_id;
+  SELECT session_id INTO sid FROM runs WHERE id = rid;
+ END IF;
+ -- Locking this session row orders allocation AND commit, unlike a sequence.
+ UPDATE sessions SET event_cursor=event_cursor+1 WHERE id=sid RETURNING event_cursor INTO next_cursor;
+ INSERT INTO conversation_events(session_id,cursor,run_id,kind,data)
+ VALUES(sid,next_cursor,rid,CASE WHEN TG_TABLE_NAME='runs' THEN 'run' ELSE 'event' END,NEW.data);
+ PERFORM pg_notify('pilot_conversation',current_schema() || ':' || sid);
+ RETURN NEW;
+END $$;
+CREATE TRIGGER runs_conversation_change AFTER INSERT OR UPDATE ON runs
+ FOR EACH ROW EXECUTE FUNCTION record_conversation_change();
+CREATE TRIGGER events_conversation_change AFTER INSERT ON events
+ FOR EACH ROW EXECUTE FUNCTION record_conversation_change();
+CREATE INDEX runs_session_page ON runs(session_id,created_at DESC,id DESC);
+CREATE INDEX runs_reconciling ON runs(created_at DESC,id) WHERE status IN ('queued','running','cancelling') OR (status='interrupted' AND data->>'error' LIKE '任务提交%');
+`,
+  },
 ];

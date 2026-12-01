@@ -1,3 +1,4 @@
+import { ProcessStream } from "./ProcessStream";
 import { useId, useState } from "react";
 import { ChevronRight, Loader2 } from "lucide-react";
 import {
@@ -67,18 +68,21 @@ export function TurnTrace({
         </p>
       )}
       <div id={id} className="chat-activity-items" hidden={!open}>
-        {open &&
-          blocks.map((block) => (
-            <TraceBlock
-              key={block.id}
-              block={block}
-              run={run}
-              finished={finished}
-              busy={busy}
-              lightbox={lightbox}
-              onRestoreSnapshot={onRestoreSnapshot}
-            />
-          ))}
+        {open && (
+          <ProcessStream version={blocks}>
+            {blocks.map((block) => (
+              <TraceBlock
+                key={block.id}
+                block={block}
+                run={run}
+                finished={finished}
+                busy={busy}
+                lightbox={lightbox}
+                onRestoreSnapshot={onRestoreSnapshot}
+              />
+            ))}
+          </ProcessStream>
+        )}
       </div>
     </section>
   );

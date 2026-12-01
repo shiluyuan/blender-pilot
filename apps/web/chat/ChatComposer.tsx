@@ -1,3 +1,4 @@
+import { recallInput, type InputHistoryState } from "./inputHistory";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   AlertCircle,
@@ -20,6 +21,7 @@ import { MAX_CHAT_PROMPT_CHARS } from "../../../packages/contracts/chat-limits";
 import type { ChatAttachment, ChatOutbox, ChatUpload } from "./useChatComposer";
 
 export function ChatComposer(props: {
+  history?: string[];
   draft: string;
   setDraft: (text: string) => void;
   attachments: ChatAttachment[];
@@ -43,6 +45,7 @@ export function ChatComposer(props: {
   onRetrySend: () => void;
   onMoveBack: () => void;
 }) {
+  const history = useRef<InputHistoryState>(undefined);
   const menuRoot = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const picker = useRef<HTMLInputElement>(null),
@@ -279,11 +282,14 @@ export function ChatComposer(props: {
           ref={props.inputRef}
           aria-label="消息输入"
           value={props.draft}
-          onChange={(e) => props.setDraft(e.target.value)}
+          onChange={(e) => {
+            history.current = undefined;
+            props.setDraft(e.target.value);
+          }}
           placeholder={
             props.disabled
               ? props.disabledReason || "先创建一个项目，开启对话创作…"
-              : "描述创作目标，或添加参考图片与文档…"
+              : "描述创作目标，输入 @ 引用资源…"
           }
           disabled={props.disabled}
           onCompositionStart={() => {
@@ -293,6 +299,64 @@ export function ChatComposer(props: {
             composing.current = false;
           }}
           onKeyDown={(e) => {
+            if (
+              e.key === "@" &&
+              !composing.current &&
+              !e.nativeEvent.isComposing &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey &&
+              (e.currentTarget.selectionStart === 0 ||
+                /\s/.test(props.draft[e.currentTarget.selectionStart - 1]))
+            ) {
+              e.preventDefault();
+              props.onReference();
+              return;
+            }
+            const node = e.currentTarget;
+            if (
+              !composing.current &&
+              !e.nativeEvent.isComposing &&
+              e.keyCode !== 229 &&
+              !e.shiftKey &&
+              !e.altKey &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              node.selectionStart === node.selectionEnd
+            ) {
+              if (e.key === "Escape" && history.current) {
+                e.preventDefault();
+                props.setDraft(history.current.draft);
+                history.current = undefined;
+                return;
+              }
+              const up = e.key === "ArrowUp" && node.selectionStart === 0;
+              const down =
+                e.key === "ArrowDown" &&
+                node.selectionStart === node.value.length;
+              if (up || down) {
+                const result = recallInput(
+                  props.history || [],
+                  history.current,
+                  props.draft,
+                  up ? -1 : 1,
+                );
+                if (result) {
+                  e.preventDefault();
+                  history.current = result.state;
+                  props.setDraft(result.text);
+                  requestAnimationFrame(() => {
+                    const input = props.inputRef.current;
+                    if (input)
+                      input.setSelectionRange(
+                        up ? 0 : input.value.length,
+                        up ? 0 : input.value.length,
+                      );
+                  });
+                  return;
+                }
+              }
+            }
             if (
               e.key === "Enter" &&
               !e.shiftKey &&

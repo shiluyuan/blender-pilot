@@ -8,7 +8,6 @@ import Fastify from "fastify";
 import { chromium, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { buildApp } from "../apps/server/app.js";
 import type {
   PilotEvent,
@@ -322,11 +321,17 @@ try {
   pass("附件菜单支持方向键、Escape 焦点返回与点击外部关闭");
 
   let streamDropped = false;
-  await page.route("**/api/runs/*/events*", async (route) => {
+  await page.route("**/api/sessions/*/stream*", async (route) => {
     if (streamDropped) return route.continue();
     streamDropped = true;
     await route.abort("failed");
   });
+  await page.reload();
+  await input.waitFor();
+  await wait(
+    () => input.isEnabled(),
+    "workspace ready after reconnect test reload",
+  );
   const md =
     "# 场景规范\n\n复用木桌和沙发，新增蓝色灯具。\n\n- 尺寸：6m × 4m\n- 素材分类：道具、场景\n";
   await page.getByLabel("上传对话附件", { exact: true }).setInputFiles({
@@ -382,7 +387,7 @@ try {
     "MD 上传自动引用；真实 API/SQL 保留正文并交给 Runner；最终回复突出展示；完整执行过程按事件顺序保留",
   );
   assert(streamDropped, "first EventSource connection should have failed");
-  await page.unroute("**/api/runs/*/events*");
+  await page.unroute("**/api/sessions/*/stream*");
   pass("SSE 首次断开后自动重连，重放完整有序消息而不重复");
 
   await wait(
@@ -479,13 +484,16 @@ try {
   const historyGate = new Promise<void>((resolve) => {
     releaseHistory = resolve;
   });
-  await page.route(`**/api/sessions/${sessionA.id}/runs`, async (route) => {
-    historyWaiting = true;
-    await historyGate;
-    await route.continue();
-  });
+  await page.route(
+    `**/api/sessions/${sessionA.id}/conversation`,
+    async (route) => {
+      historyWaiting = true;
+      await historyGate;
+      await route.continue();
+    },
+  );
   let historyReplays = 0;
-  await page.route("**/api/runs/*/events*", async (route) => {
+  await page.route("**/api/sessions/*/stream*", async (route) => {
     historyReplays++;
     await route.continue();
   });
@@ -503,8 +511,8 @@ try {
     "cached conversation must not flash a welcome screen",
   );
   releaseHistory();
-  await page.unroute(`**/api/sessions/${sessionA.id}/runs`);
-  await page.unroute("**/api/runs/*/events*");
+  await page.unroute(`**/api/sessions/${sessionA.id}/conversation`);
+  await page.unroute("**/api/sessions/*/stream*");
   pass("切回会话时，历史接口阻塞仍立即显示已缓存消息；已完成事件不重复回放");
   await wait(
     async () => (await input.inputValue()) === "A 会话独立草稿",
@@ -875,6 +883,10 @@ try {
   await page.reload();
   await input.waitFor();
   await wait(
+    () => input.isEnabled(),
+    "workspace ready after reconnect test reload",
+  );
+  await wait(
     async () => !(await input.isDisabled()),
     "workspace after width persistence reload",
   );
@@ -996,6 +1008,135 @@ try {
       .screenshot({ path: path.join(output, `chat-responsive-${width}.png`) });
   }
   pass("900/768/375px 窗口内助手与输入区完整可见，无侧栏横向溢出");
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await input.fill("需要保留的历史输入草稿");
+  await input.press("Home");
+  await input.press("ArrowUp");
+  assert.notEqual(await input.inputValue(), "需要保留的历史输入草稿");
+  await input.press("Escape");
+  assert.equal(await input.inputValue(), "需要保留的历史输入草稿");
+  await input.fill("");
+  await input.press("@");
+  const pickerDialog = page.getByRole("dialog", { name: "引用资源" });
+  await pickerDialog.waitFor();
+  await pickerDialog.getByLabel("搜索引用资源").fill("scene-spec");
+  const documentReference = pickerDialog.getByRole("button", {
+    name: /scene-spec.md/,
+  });
+  await documentReference.waitFor();
+  if ((await documentReference.getAttribute("aria-pressed")) !== "true")
+    await documentReference.click();
+  await pickerDialog
+    .getByRole("button", { name: "共享素材", exact: true })
+    .click();
+  await pickerDialog.getByRole("button", { name: "完成引用" }).click();
+  await page
+    .locator(".chat-attachments")
+    .getByText("scene-spec.md", { exact: true })
+    .waitFor();
+  pass(
+    "输入历史恢复草稿；@ 打开资源选择器，后端搜索项目文件并可切换共享素材，引用保留到输入区",
+  );
+
+  let createdSessions = 0;
+  let releaseSessionCreate = () => {};
+  const createGate = new Promise<void>((resolve) => {
+    releaseSessionCreate = resolve;
+  });
+  await page.route(`**/api/projects/${project.id}/sessions`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    createdSessions++;
+    await createGate;
+    await route.continue();
+  });
+  await input.fill("创建新对话时保留原会话草稿");
+  const newConversation = page.getByRole("button", {
+    name: "新建对话",
+    exact: true,
+  });
+  await newConversation.click();
+  await wait(async () => createdSessions === 1, "new conversation admission");
+  assert(await newConversation.isDisabled());
+  assert(await input.isDisabled());
+  await newConversation.evaluate((button: HTMLButtonElement) => button.click());
+  assert.equal(createdSessions, 1);
+  releaseSessionCreate();
+  await page.locator(".chat-welcome").waitFor();
+  assert.equal(await input.inputValue(), "");
+  await page.unroute(`**/api/projects/${project.id}/sessions`);
+  pass("新建对话期间输入与重复创建均被锁定，完成后新会话草稿为空");
+
+  const longSession = await api(`/projects/${project.id}/sessions`, {});
+  await store.put("session", longSession.id, {
+    ...longSession,
+    title: "长历史验收",
+  });
+  for (let i = 0; i < 65; i++) {
+    const runId = `history-${String(i).padStart(3, "0")}`;
+    await store.put("run", runId, {
+      id: runId,
+      projectId: project.id,
+      sessionId: longSession.id,
+      prompt: `历史问题 ${i}`,
+      assetIds: [],
+      status: "succeeded",
+      verification: "pending",
+      createdAt: "2026-12-01T00:00:00Z",
+      updatedAt: "2026-12-01T00:00:00Z",
+    });
+    await store.event({
+      schemaVersion: 1,
+      runId,
+      projectId: project.id,
+      sessionId: longSession.id,
+      seq: 1,
+      type: "message.completed",
+      payload: {
+        itemId: "reply",
+        text: `历史回复 ${i}`,
+        phase: "final_answer",
+      },
+      time: "2026-12-01",
+    });
+  }
+  await page.reload();
+  await wait(() => input.isEnabled(), "history test workspace ready");
+  let sessionStreams = 0;
+  await page.route(
+    `**/api/sessions/${longSession.id}/stream*`,
+    async (route) => {
+      sessionStreams++;
+      await route.continue();
+    },
+  );
+  await openHistory(page, "长历史验收");
+  await wait(
+    async () => (await page.locator(".conversation-turn").count()) === 40,
+    "latest forty turns",
+  );
+  const anchorTurn = page.locator('[data-run-id="history-025"]');
+  await page
+    .getByRole("button", { name: "加载更早的对话" })
+    .scrollIntoViewIfNeeded();
+  const anchorTop = await anchorTurn.evaluate(
+    (el) => el.getBoundingClientRect().top,
+  );
+  await page.getByRole("button", { name: "加载更早的对话" }).click();
+  await wait(
+    async () => (await page.locator(".conversation-turn").count()) === 65,
+    "older page prepended",
+  );
+  assert(
+    Math.abs(
+      (await anchorTurn.evaluate((el) => el.getBoundingClientRect().top)) -
+        anchorTop,
+    ) < 5,
+    "prepending history preserves the reading anchor",
+  );
+  assert.equal(sessionStreams, 1, "one SSE for sixty-five historical runs");
+  await page.unroute(`**/api/sessions/${longSession.id}/stream*`);
+  pass("65 轮历史先读取 40 轮，再加载 25 轮，阅读位置保持且全程仅一条会话 SSE");
 
   assert.deepEqual(
     uncaught,

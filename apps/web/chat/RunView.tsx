@@ -1,5 +1,5 @@
 import { copyText } from "./clipboard";
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, useRef } from "react";
 import {
   AlertCircle,
   Check,
@@ -16,7 +16,12 @@ import type {
 import { terminal } from "../../../packages/contracts/index";
 import { date, fileUrl } from "../api";
 import { Markdown } from "./Markdown";
-import { reduceTimeline } from "./timeline";
+import {
+  appendTimeline,
+  emptyTimeline,
+  timelineBlocks,
+  type TimelineState,
+} from "./timeline";
 import { presentConversation } from "./presentation";
 import { TurnTrace } from "./TurnTrace";
 import { TraceBlock } from "./TraceBlock";
@@ -48,7 +53,22 @@ export const RunView = memo(function RunView({
   onRestoreSnapshot?: (snapshot: Snapshot) => void;
   busy?: boolean;
 }) {
-  const blocks = useMemo(() => reduceTimeline(events), [events]);
+  const projection = useRef<{ events: PilotEvent[]; state: TimelineState }>({
+    events: [],
+    state: emptyTimeline(),
+  });
+  const blocks = useMemo(() => {
+    const previous = projection.current;
+    const append =
+      previous.events.length <= events.length &&
+      previous.events.every((e, i) => e === events[i]);
+    const state = appendTimeline(
+      append ? previous.state : emptyTimeline(),
+      append ? events.slice(previous.events.length) : events,
+    );
+    projection.current = { events, state };
+    return timelineBlocks(state);
+  }, [events]);
   const conversation = useMemo(() => presentConversation(blocks), [blocks]);
   const [copied, setCopied] = useState(false);
   const finished = terminal.has(run.status);
