@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Monitor, RefreshCw, Maximize2, MousePointer2 } from "lucide-react";
 import { api, fileUrl, checkAuthentication } from "./api";
 export function Viewport({
@@ -6,11 +6,13 @@ export function Viewport({
   nativeWindow = false,
   projectId,
   onCapture,
+  toolbarActions,
 }: {
   busy: boolean;
   nativeWindow?: boolean;
   projectId: string;
   onCapture: () => void;
+  toolbarActions?: ReactNode;
 }) {
   const host = useRef<HTMLDivElement>(null),
     rfb = useRef<any>(null);
@@ -89,6 +91,7 @@ export function Viewport({
       <div className="viewport">
         <div className="viewport-strip">
           <span>本机 Blender · 独立窗口</span>
+          {toolbarActions}
           <button disabled={busy} onClick={onCapture}>
             更新截图
           </button>
@@ -137,6 +140,7 @@ export function Viewport({
                 ? "视口组件加载失败"
                 : "Blender 连接已断开"}
         </span>
+        {toolbarActions}
         <span className="viewport-actions">
           <span className="muted">
             <MousePointer2 size={12} />

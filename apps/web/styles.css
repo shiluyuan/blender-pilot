@@ -848,14 +848,14 @@ button svg {
   min-height: 19px;
 }
 .conversation-turn {
-  padding: 10px 0 8px;
+  padding: 4px 0 6px;
 }
 .user-message {
   padding: 7px 8px;
   border: 0;
   border-radius: 4px;
   background: var(--raised);
-  margin-bottom: 9px;
+  margin-bottom: 4px;
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
   column-gap: 6px;
@@ -865,7 +865,7 @@ button svg {
   justify-content: flex-start;
   font-size: 12px;
   color: var(--muted);
-  line-height: 21px;
+  line-height: 18px;
 }
 .user-label time {
   color: var(--faint);

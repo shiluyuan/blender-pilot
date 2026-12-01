@@ -37,9 +37,9 @@
 .chat-composer-wrap .composer textarea {
   display: block;
   resize: none;
-  height: 54px;
-  min-height: 54px;
-  max-height: 190px;
+  height: 32px;
+  min-height: 32px;
+  max-height: 160px;
   padding: 8px 10px 4px;
   font-family: inherit;
 }
@@ -259,16 +259,16 @@
   font-size: var(--font-body);
   line-height: 1.6;
   font-weight: 600;
-  margin: 15px 0 6px;
+  margin: 8px 0 4px;
 }
 .chat-markdown h1 {
-  font-size: 18px;
+  font-size: 13px;
 }
 .chat-markdown h2 {
-  font-size: 16px;
+  font-size: 13px;
 }
 .chat-markdown h3 {
-  font-size: 15px;
+  font-size: 13px;
 }
 .chat-markdown ul,
 .chat-markdown ol {
@@ -511,7 +511,7 @@
 }
 .chat-turn-actions {
   display: flex;
-  margin: 9px 0 0;
+  margin: 4px 0 0;
 }
 .chat-turn-actions button {
   border: 0;
@@ -535,8 +535,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 6px;
-  min-height: 25px;
+  padding: 1px 4px;
+  min-height: 20px;
   border: 1px solid var(--line);
   border-radius: 4px;
   color: var(--muted);
@@ -863,7 +863,7 @@
   margin-bottom: 8px;
 }
 .chat-turn-trace .chat-message-part .chat-markdown {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .chat-progress-preview {
@@ -901,7 +901,8 @@
   padding: 6px;
 }
 .chat-composer-wrap .composer textarea {
-  padding: 4px 5px;
+  padding: 3px 1px;
+  margin: 2px 0 4px;
 }
 .chat-composer-wrap .composer-controls {
   padding: 3px 0 0;

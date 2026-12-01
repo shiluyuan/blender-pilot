@@ -740,7 +740,7 @@ try {
       .locator(".project-row")
       .first()
       .evaluate((node) => node.getBoundingClientRect().height);
-    assert(rowHeight <= 66, "project rows use compact workbench density");
+    assert(rowHeight <= 48, "project rows use compact workbench density");
     pass("项目搜索、空状态清除、已打开筛选与名称排序均使用实际项目数据");
 
     await nav("素材库");
@@ -762,6 +762,19 @@ try {
     await page
       .getByRole("button", { name: "清除素材选择", exact: true })
       .click();
+    const libraryDensity = await page
+      .locator(".library-card")
+      .first()
+      .evaluate((node) => ({
+        height: node.getBoundingClientRect().height,
+        pagePadding: getComputedStyle(document.querySelector(".page-content")!)
+          .paddingLeft,
+      }));
+    assert(
+      libraryDensity.height <= 50,
+      "asset rows fit the MRI two-line density",
+    );
+    assert.equal(libraryDensity.pagePadding, "10px");
     await capture("mri-library-list-dark.png");
     await nav("项目");
     await nav("素材库");
@@ -826,6 +839,11 @@ try {
         .evaluate((node) => node === document.activeElement),
     );
     await page.getByRole("button", { name: "Codex 模型", exact: true }).click();
+    const settingsControlHeight = await page
+      .locator(".input-with-icon input")
+      .first()
+      .evaluate((node) => node.getBoundingClientRect().height);
+    assert.equal(settingsControlHeight, 26);
     assert(
       await page
         .locator(".settings-title")
@@ -853,6 +871,23 @@ try {
         ".project-viewport:not(.hidden)",
       );
       await activeViewport.getByTestId("viewport-load-failed").waitFor();
+      assert.equal(
+        await recoveryPage.locator(".workspace-toolbar").count(),
+        0,
+        "duplicate scene toolbar removed",
+      );
+      assert.equal(
+        await activeViewport
+          .locator(".viewport-strip .toolbar-buttons")
+          .count(),
+        1,
+      );
+      assert.equal(
+        await activeViewport
+          .locator(".viewport-strip")
+          .evaluate((node) => node.getBoundingClientRect().height),
+        28,
+      );
       assert(
         await recoveryPage.locator(".composer textarea").isVisible(),
         "failed desktop chunk cannot crash chat",

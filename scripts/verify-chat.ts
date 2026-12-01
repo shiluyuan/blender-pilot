@@ -777,7 +777,7 @@ try {
   );
   await page.mouse.up();
   await separator.dblclick();
-  assert.equal(await separator.getAttribute("aria-valuenow"), "400");
+  assert.equal(await separator.getAttribute("aria-valuenow"), "380");
   pass("助手宽度支持键盘边界、真实拖拽、取消拖拽及双击重置，ARIA 数值同步");
   await separator.focus();
   for (let i = 0; i < 20; i++) await separator.press("ArrowRight");
@@ -881,9 +881,9 @@ try {
   assert.equal(await separator.getAttribute("aria-valuenow"), "360");
   assert.equal(await input.inputValue(), "收起后应完整保留的未发送草稿");
   for (const [stored, expected] of [
-    ["NaN", "400"],
+    ["NaN", "380"],
     ["9999", "640"],
-    ["-8", "400"],
+    ["-8", "380"],
   ]) {
     await page.evaluate(
       (value) => localStorage.setItem("pilot-panel-width", value),
@@ -910,15 +910,39 @@ try {
       ]),
     ),
   );
-  assert.equal(typography.body, 14);
-  assert.equal(typography.input, 14);
-  assert.equal(typography.label, 13);
+  assert.equal(typography.body, 12);
+  assert.equal(typography.input, 12);
+  assert.equal(typography.label, 12);
   assert(
     typography.title > typography.body,
     "heading hierarchy must exceed body text",
   );
-  pass("正文与输入区 14px、身份标签 13px，消息标题保持清晰字号层级");
+  pass("正文、输入与身份标签对齐 MRI 的 12px，消息标题保持清晰字号层级");
+  // Attachment persistence was verified above; measure the idle composer
+  // without the deliberately retained document chip.
+  while (
+    await page.getByRole("button", { name: "移除附件", exact: true }).count()
+  )
+    await page
+      .getByRole("button", { name: "移除附件", exact: true })
+      .first()
+      .click();
+  await input.fill("短消息");
+  await page.waitForFunction(
+    () =>
+      document.querySelector("textarea")?.getBoundingClientRect().height === 32,
+  );
   const density = await page.locator(".chat-panel").evaluate((panel) => ({
+    inputHeight: panel.querySelector("textarea")!.getBoundingClientRect()
+      .height,
+    composerHeight: panel
+      .querySelector(".chat-composer-wrap")!
+      .getBoundingClientRect().height,
+    headingSameRow:
+      Math.abs(
+        panel.querySelector(".chat-heading-title")!.getBoundingClientRect().y -
+          panel.querySelector(".chat-context")!.getBoundingClientRect().y,
+      ) <= 3,
     headerHeight: panel.querySelector(".chat-header")!.getBoundingClientRect()
       .height,
     contextHeight: panel.querySelector(".chat-context")!.getBoundingClientRect()
@@ -933,13 +957,20 @@ try {
       getComputedStyle(panel.querySelector(".chat-markdown p")!).lineHeight,
     ),
   }));
-  assert(density.headerHeight <= 50);
+  console.log("DENSITY", JSON.stringify(density));
+  assert.equal(density.inputHeight, 32);
+  assert(
+    density.composerHeight <= 100,
+    "short-message composer must remain compact",
+  );
+  assert(density.headingSameRow, "session context shares the header row");
+  assert(density.headerHeight <= 32);
   assert(density.contextHeight <= 18);
-  assert(density.turnPadding <= 10);
-  assert(density.messageGap <= 9);
-  assert(density.bodyLineHeight >= 21 && density.bodyLineHeight <= 23);
+  assert(density.turnPadding <= 4);
+  assert(density.messageGap <= 4);
+  assert(density.bodyLineHeight === 18);
   pass(
-    "侧栏标题与上下文共 50px、轮次间距 10px、消息间距 9px，正文保持 14px / 21px",
+    "侧栏标题与上下文共 32px、轮次与消息间距 4px，正文对齐 MRI 的 12px / 18px",
   );
   for (const width of [900, 768, 375]) {
     await page.setViewportSize({ width, height: width === 375 ? 667 : 900 });

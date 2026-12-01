@@ -851,41 +851,6 @@ function App() {
             <div
               className={"studio-page " + (page !== "studio" ? "hidden" : "")}
             >
-              <div className="workspace-toolbar">
-                <div className="workspace-tab">
-                  <Box size={15} />
-                  <span>{project?.name || "创作工作台"}</span>
-                  <span className="muted">.blend</span>
-                </div>
-                <div className="toolbar-buttons">
-                  <button
-                    disabled={!project || busy || !!opening}
-                    onClick={() => void capture()}
-                  >
-                    <Camera size={14} />
-                    截图
-                  </button>
-                  <button
-                    disabled={!project || busy || !!opening}
-                    onClick={() =>
-                      void action(
-                        () => post(`/projects/${project!.id}/save`),
-                        "场景已保存",
-                      )
-                    }
-                  >
-                    <Save size={14} />
-                    保存
-                  </button>
-                  <button
-                    disabled={!project || busy || !!opening}
-                    onClick={() => setModal("export")}
-                  >
-                    <ArrowDownToLine size={14} />
-                    导出
-                  </button>
-                </div>
-              </div>
               {project ? (
                 <div className="project-viewports">
                   {openIds.map((id) => (
@@ -897,6 +862,38 @@ function App() {
                       }
                     >
                       <Viewport
+                        toolbarActions={
+                          project.id === id ? (
+                            <div className="toolbar-buttons">
+                              <button
+                                disabled={!project || busy || !!opening}
+                                onClick={() => void capture()}
+                              >
+                                <Camera size={14} />
+                                截图
+                              </button>
+                              <button
+                                disabled={!project || busy || !!opening}
+                                onClick={() =>
+                                  void action(
+                                    () => post(`/projects/${project!.id}/save`),
+                                    "场景已保存",
+                                  )
+                                }
+                              >
+                                <Save size={14} />
+                                保存
+                              </button>
+                              <button
+                                disabled={!project || busy || !!opening}
+                                onClick={() => setModal("export")}
+                              >
+                                <ArrowDownToLine size={14} />
+                                导出
+                              </button>
+                            </div>
+                          ) : undefined
+                        }
                         nativeWindow={
                           health?.execution?.mode === "native-window"
                         }

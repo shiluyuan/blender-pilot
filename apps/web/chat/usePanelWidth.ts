@@ -8,7 +8,7 @@ import {
 
 const MIN = 340;
 const MAX = 640;
-const DEFAULT = 400;
+const DEFAULT = 380;
 const STORAGE_KEY = "pilot-panel-width";
 const clamp = (width: number) => Math.max(MIN, Math.min(MAX, width));
 

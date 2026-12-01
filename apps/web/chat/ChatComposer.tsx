@@ -83,8 +83,8 @@ export function ChatComposer(props: {
   useEffect(() => {
     const node = props.inputRef.current;
     if (node) {
-      node.style.height = "auto";
-      node.style.height = Math.min(190, Math.max(54, node.scrollHeight)) + "px";
+      node.style.height = "0px";
+      node.style.height = Math.min(160, Math.max(32, node.scrollHeight)) + "px";
     }
   }, [props.draft]);
   return (
@@ -275,6 +275,7 @@ export function ChatComposer(props: {
           </div>
         )}
         <textarea
+          rows={1}
           ref={props.inputRef}
           aria-label="消息输入"
           value={props.draft}

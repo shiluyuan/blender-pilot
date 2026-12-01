@@ -9,7 +9,7 @@ svg.lucide {
 button,
 .button {
   min-height: var(--control-height);
-  padding: 4px 8px;
+  padding: 3px 7px;
   gap: 5px;
   border-radius: var(--control-radius);
   font-size: 12px;
@@ -22,15 +22,18 @@ textarea {
 input,
 select {
   min-height: var(--control-height);
-  padding: 5px 8px;
+  height: var(--control-height);
+  padding: 3px 6px;
+  font-size: 12px;
+  line-height: 18px;
 }
 button.primary {
   font-weight: 500;
 }
 button.icon {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
   padding: 0;
 }
 ::selection {
@@ -42,14 +45,14 @@ button.icon {
   min-height: 0;
 }
 .rail.expanded {
-  width: 184px;
+  width: 164px;
 }
 .rail.compact {
   width: 48px;
 }
 .rail-brand {
-  height: 44px;
-  min-height: 44px;
+  height: 40px;
+  min-height: 40px;
   padding: 0 8px;
   gap: 6px;
 }
@@ -66,8 +69,8 @@ button.icon {
 }
 .rail nav {
   width: 100%;
-  padding: 6px;
-  gap: 9px;
+  padding: 4px;
+  gap: 3px;
   overflow-y: auto;
   flex-shrink: 0;
   max-height: 65%;
@@ -79,18 +82,18 @@ button.icon {
 .nav-group-label {
   color: var(--faint);
   font-size: 10px;
-  line-height: 18px;
-  padding: 2px 8px;
+  line-height: 14px;
+  padding: 2px 6px;
 }
 .rail .rail-button {
-  min-height: 28px;
-  height: 28px;
+  min-height: 26px;
+  height: 26px;
   gap: 7px;
   font-size: 12px;
   border-radius: 3px;
 }
 .rail.expanded .rail-button {
-  padding: 3px 8px;
+  padding: 2px 6px;
 }
 .rail-button.selected {
   color: var(--accent);
@@ -102,7 +105,7 @@ button.icon {
   left: 0;
 }
 .project-explorer {
-  padding: 8px 6px 4px;
+  padding: 5px 4px 3px;
   flex: 1;
   min-height: 0;
 }
@@ -203,6 +206,30 @@ button.icon {
   background: var(--panel);
   box-shadow: inset 0 -2px var(--accent);
 }
+.viewport-strip {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 8px;
+  font-size: 11px;
+}
+.viewport-strip > .toolbar-buttons {
+  display: flex;
+  margin-left: auto;
+}
+.viewport-strip .toolbar-buttons button {
+  min-height: 24px;
+  padding: 2px 5px;
+}
+.viewport-actions {
+  margin-left: 0;
+}
+.viewport-bottom {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 10px;
+}
 .workspace-toolbar {
   min-height: 32px;
   height: 32px;
@@ -236,30 +263,30 @@ button.icon {
 .page-content {
   width: 100%;
   max-width: none;
-  padding: 16px 18px;
+  padding: 8px 10px;
   margin: 0;
 }
 .page-heading {
   align-items: flex-start;
   gap: 8px 12px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--soft-line);
+  margin-bottom: 8px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .page-heading .eyebrow {
   display: none;
 }
 .page-heading h1 {
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 550;
   letter-spacing: 0;
   margin: 0;
 }
 .page-heading p {
   font-size: 11px;
-  line-height: 17px;
-  margin: 3px 0 0;
+  line-height: 16px;
+  margin: 2px 0 0;
   max-width: 78ch;
 }
 .page-heading button {
@@ -334,8 +361,8 @@ button.icon {
   border-color: var(--soft-line);
 }
 .project-row {
-  min-height: 60px;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 5px 8px;
   gap: 10px;
 }
 .project-row:hover {
@@ -377,14 +404,14 @@ button.icon {
   font-weight: 500;
 }
 .library-context {
-  margin-bottom: 12px;
-  padding-bottom: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
   gap: 7px;
   font-size: 11px;
 }
 .library-layout {
-  grid-template-columns: 136px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
 }
 .library-categories {
   gap: 2px;
@@ -423,7 +450,7 @@ button.icon {
   border-color: var(--line);
 }
 .asset-preview {
-  height: 132px;
+  height: 100px;
   aspect-ratio: auto;
 }
 .asset-preview > svg {
@@ -431,7 +458,7 @@ button.icon {
   height: 28px;
 }
 .asset-info {
-  padding: 9px 10px;
+  padding: 6px 8px;
 }
 .asset-info strong {
   font-size: 12px;
@@ -443,7 +470,7 @@ button.icon {
 .library-description {
   margin: 4px 0;
   font-size: 11px;
-  min-height: 30px;
+  min-height: 0;
 }
 .tags {
   gap: 4px;
@@ -485,10 +512,10 @@ button.icon {
 }
 .library-collection.list .library-card {
   display: grid;
-  grid-template-columns: 22px 50px minmax(100px, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 18px 32px minmax(100px, 1fr) auto;
+  gap: 6px;
   align-items: center;
-  padding: 8px;
+  padding: 5px 7px;
   border: 0;
   border-bottom: 1px solid var(--soft-line);
   border-radius: 0;
@@ -505,9 +532,9 @@ button.icon {
   justify-self: center;
 }
 .library-collection.list .asset-preview {
-  height: 46px;
-  min-height: 46px;
-  width: 50px;
+  height: 32px;
+  min-height: 32px;
+  width: 32px;
   border-radius: 3px;
 }
 .library-collection.list .asset-preview img {
@@ -518,10 +545,21 @@ button.icon {
   display: none;
 }
 .library-collection.list .asset-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
   padding: 0;
   min-width: 0;
 }
+.library-collection.list .asset-info > small {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  white-space: nowrap;
+}
 .library-collection.list .library-description {
+  grid-column: 1 / -1;
+  line-height: 16px;
   min-height: 0;
   margin: 1px 0;
   -webkit-line-clamp: 1;
@@ -579,7 +617,7 @@ button.icon {
 }
 .template-card {
   border-radius: 3px;
-  padding: 9px 10px;
+  padding: 6px 8px;
   gap: 4px;
 }
 .template-card h3 {
@@ -622,10 +660,11 @@ button.icon {
   display: grid;
   border-top: 0;
   padding-top: 0;
-  grid-template-columns: 155px minmax(0, 680px);
-  gap: 18px;
+  grid-template-columns: 132px minmax(0, 620px);
+  gap: 12px;
 }
 .settings-nav {
+  width: 100%;
   gap: 2px;
   align-self: start;
   position: sticky;
@@ -650,8 +689,8 @@ button.icon {
   min-width: 0;
 }
 .settings-title {
-  padding-bottom: 12px;
-  margin-bottom: 14px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
   gap: 8px;
   scroll-margin-top: 12px;
 }
@@ -666,9 +705,30 @@ button.icon {
 .settings-title p {
   font-size: 11px;
 }
+.settings-main .input-with-icon {
+  padding: 0 6px;
+}
+.settings-main .input-with-icon input {
+  height: 26px;
+  min-height: 26px;
+  padding: 3px 4px;
+}
+.settings-main .form-row {
+  gap: 8px;
+}
+.settings-main .form-row label {
+  margin: 0;
+  gap: 4px;
+}
+.settings-section p {
+  margin: 6px 0;
+}
+.settings-facts {
+  margin: 8px 0;
+}
 .settings-main form {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 .settings-main form > label {
   gap: 5px;
@@ -680,8 +740,8 @@ button.icon {
   line-height: 1.5;
 }
 .settings-section {
-  padding: 14px 0;
-  margin-top: 16px;
+  padding: 8px 0;
+  margin-top: 8px;
   scroll-margin-top: 12px;
 }
 .settings-section h3 {
@@ -773,31 +833,42 @@ dialog h2 {
   border-color: var(--soft-line);
 }
 .chat-header {
-  height: 44px;
-  min-height: 44px;
-  padding: 5px 10px;
+  height: 32px;
+  min-height: 32px;
+  padding: 2px 6px;
   border-color: var(--soft-line);
 }
+.chat-header .chat-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
 .chat-heading-title {
+  flex-shrink: 0;
   line-height: 17px;
 }
 .chat-heading-title strong {
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 12px;
+  font-weight: 500;
 }
 .chat-engine {
+  display: none;
   font-size: 9px;
   color: var(--faint);
 }
 .chat-context {
+  min-width: 0;
+  flex: 1;
   font-size: 10px;
   height: 15px;
 }
 .chat-timeline {
-  padding: 8px 12px;
+  padding: 8px 10px 6px;
 }
 .assistant-label strong {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 550;
 }
 .assistant-label > svg {
@@ -814,27 +885,38 @@ dialog h2 {
   padding: 1px 4px;
 }
 .chat-composer-wrap {
-  padding: 8px 10px 6px;
+  padding: 6px 10px;
   border-top: 1px solid var(--soft-line);
 }
 .chat-composer-wrap .composer {
-  border-radius: 5px;
-  background: var(--input);
-  border-color: var(--line);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
 }
 .chat-composer-wrap .composer:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
+  box-shadow: none;
 }
 .chat-composer-wrap .send-button {
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
   background: var(--action);
   color: var(--action-ink);
   border-radius: 4px;
 }
+.chat-panel .composer-foot {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.chat-composer-wrap .composer-controls {
+  padding-top: 0;
+}
 .chat-composer-wrap .composer-controls .icon {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
 }
 .chat-welcome {
   padding: 18px 2px 12px;
@@ -857,7 +939,7 @@ dialog h2 {
 }
 @media (max-width: 1100px) {
   .rail.expanded {
-    width: 162px;
+    width: 150px;
   }
   .workspace-location > span {
     display: none;
@@ -866,18 +948,21 @@ dialog h2 {
     display: none;
   }
   .page-content {
-    padding: 14px;
+    padding: 8px 10px;
   }
   .template-workspace {
     grid-template-columns: minmax(185px, 0.7fr) minmax(280px, 1.3fr);
     gap: 10px;
   }
   .library-collection.list .library-card {
-    grid-template-columns: 18px 42px minmax(100px, 1fr);
+    grid-template-columns: 18px 32px minmax(100px, 1fr);
     gap: 7px;
   }
+  .library-collection.list .asset-info {
+    display: block;
+  }
   .library-collection.list .asset-preview {
-    width: 42px;
+    width: 32px;
   }
   .library-collection.list .asset-actions {
     grid-column: 3;
@@ -979,6 +1064,19 @@ dialog h2 {
     width: 100%;
   }
 }
+@media (max-width: 760px) {
+  .viewport-strip {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 28px;
+  }
+  .viewport-actions > .muted {
+    display: none;
+  }
+  .chat-header .chat-heading {
+    gap: 4px;
+  }
+}
 @media (pointer: coarse) {
   button,
   .button,
@@ -995,7 +1093,7 @@ dialog h2 {
   gap: 6px;
 }
 .skill-card {
-  padding: 9px 10px;
+  padding: 6px 8px;
   gap: 5px;
 }
 .skill-card-icon {
