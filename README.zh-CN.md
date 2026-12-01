@@ -97,7 +97,7 @@ ZIP 上限为压缩 100 MiB / 解压 512 MiB；`.blend` 素材以追加对象方
 
 ## 界面展示
 
-以下全部截图于 **2026-12-01** 基于[参考 MRI Data Agent 的新版工作台](https://github.com/shiluyuan/blender-pilot/commit/d018ed44068817303128b6da313b9031414f2363)重新拍摄。主图为 **真实 Blender 4.3.2＋当前默认 400px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [排版与验收记录](docs/mri-workbench-upgrade.md)。
+以下全部截图于 **2026-12-01** 基于[参考 MRI Data Agent 的新版工作台](https://github.com/shiluyuan/blender-pilot/commit/62a038c1d29d08fce6063773f972ed8d69f977b6)重新拍摄。主图为 **真实 Blender 4.3.2＋当前默认 380px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [排版与验收记录](docs/mri-workbench-upgrade.md)。
 
 ### Blender + AI 创作助手
 

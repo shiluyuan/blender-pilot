@@ -1,7 +1,7 @@
 {
   "passed": true,
   "codex": "passed",
-  "time": "2026-12-01T09:04:24.071Z",
+  "time": "2026-12-01T09:35:59.668Z",
   "blender": "4.3.2",
   "model": "deterministic Responses fixture (not real inference)",
   "databaseValidation": "PostgreSQL WASM engine over TCP protocol; native PostgreSQL not exercised",
@@ -24,8 +24,8 @@
       "empty selection rejected"
     ],
     "assetIds": [
-      "b5c00760-7b00-4f78-966e-f825b6f28074",
-      "9c1bb50d-391a-478e-a7b8-77627b700416"
+      "5b076de1-58d5-49b9-9e17-be3be99001a9",
+      "2e73c7de-7d8b-4033-b2f9-2125144b799f"
     ]
   },
   "conversationFontAudit": [
@@ -34,7 +34,7 @@
       "fonts": [
         {
           "familyName": "Noto Sans CJK SC",
-          "postScriptName": "NotoSansCJKsc-Bold",
+          "postScriptName": "NotoSansCJKsc-Regular",
           "isCustomFont": false,
           "glyphCount": 4
         }
@@ -54,7 +54,7 @@
   ],
   "skills": {
     "passed": true,
-    "id": "9218d527-093b-487b-9c31-81d4e5c1741e",
+    "id": "a9e3e807-fc25-4193-86e9-5d1f3bc5e455",
     "sha256": "e62825998712b3da95e519912434499bf23d406544c15802c666a62a3c3ad937",
     "nativeInput": true,
     "mcpResource": true
@@ -62,7 +62,7 @@
   "quality": {
     "passed": true,
     "views": 3,
-    "inspectionId": "2918d855-81b9-4a72-8980-ce1546326c1f",
+    "inspectionId": "902d15fa-7ef1-4025-9413-e525c12c146d",
     "missingReportStatus": "interrupted",
     "readOnlySceneChanged": false
   },

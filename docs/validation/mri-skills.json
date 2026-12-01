@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "time": "2026-12-01T09:04:59.614Z",
+  "time": "2026-12-01T09:32:17.664Z",
   "scope": "skills-and-workflow-ui-real-api-persistence",
   "environment": {
     "api": "real Fastify",

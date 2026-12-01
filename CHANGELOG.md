@@ -4,6 +4,8 @@
 
 ### Workbench refinement · 2026-12-01
 
+- Corrected the first MRI styling pass: 12/18px conversation text, 32px shared header, 32px autosizing input, 8/10px page insets and compact project/asset rows. Combined scene actions and connection status into one viewport toolbar, and added computed-layout assertions.
+
 - Unified navigation, catalogs, settings, status, dialogs and conversation chrome around the owner's MRI Data Agent design conventions, with compact spacing and consistent light/dark tokens.
 - Added persistent grid/list asset views, project search/filter/sort, keyboard-accessible settings navigation and narrow-screen overflow checks.
 - Split desktop transport into an on-demand chunk with explicit load-failure recovery; retained mounted Blender views across sidebar and page changes.

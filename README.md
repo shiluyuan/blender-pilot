@@ -106,7 +106,7 @@ Importing a `.blend` library asset appends objects to the current scene. ZIP upl
 
 ## Screenshots
 
-All screenshots below were recaptured on **2026-12-01** from the [MRI-inspired workbench revision](https://github.com/shiluyuan/blender-pilot/commit/d018ed44068817303128b6da313b9031414f2363). The main images show **real Blender 4.3.2 and the current 400px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Layout and acceptance](docs/mri-workbench-upgrade.md).
+All screenshots below were recaptured on **2026-12-01** from the [MRI-inspired workbench revision](https://github.com/shiluyuan/blender-pilot/commit/62a038c1d29d08fce6063773f972ed8d69f977b6). The main images show **real Blender 4.3.2 and the current 380px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Layout and acceptance](docs/mri-workbench-upgrade.md).
 
 ### Blender + AI copilot
 

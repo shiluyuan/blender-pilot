@@ -1,7 +1,7 @@
 {
   "passed": true,
   "scope": "interface-and-system-status",
-  "time": "2026-12-01T09:12:51.243Z",
+  "time": "2026-12-01T09:31:46.971Z",
   "environment": {
     "api": "real Fastify",
     "database": "explicit PostgreSQL WASM over TCP/pg driver; not native PostgreSQL",

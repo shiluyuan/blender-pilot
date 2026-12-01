@@ -1,12 +1,12 @@
 {
-  "applicationRevision": "d018ed44068817303128b6da313b9031414f2363",
-  "packagedAt": "2026-12-01T09:14:48.169Z",
+  "applicationRevision": "62a038c1d29d08fce6063773f972ed8d69f977b6",
+  "packagedAt": "2026-12-01T09:38:00.642Z",
   "format": "Lossless WebP; original browser capture dimensions; no compositing",
   "scope": "Current application UI with explicit local fixtures; no live model or Blender runtime",
   "reports": [
     {
       "file": ".data/chat-acceptance/result.json",
-      "time": "2026-12-01T09:04:13.069Z",
+      "time": "2026-12-01T09:35:22.563Z",
       "checks": 24,
       "environment": {
         "api": "real Fastify",
@@ -17,7 +17,7 @@
     },
     {
       "file": ".data/readme-interface/visual-result.json",
-      "time": "2026-12-01T09:13:21.157Z",
+      "time": "2026-12-01T09:36:34.050Z",
       "checks": 8,
       "environment": {
         "api": "real Fastify",
@@ -28,7 +28,7 @@
     },
     {
       "file": ".data/readme-skills/result.json",
-      "time": "2026-12-01T09:04:59.614Z",
+      "time": "2026-12-01T09:32:17.664Z",
       "checks": 18,
       "environment": {
         "api": "real Fastify",
@@ -45,144 +45,144 @@
       "source": ".data/chat-acceptance/chat-dark.png",
       "width": 400,
       "height": 805,
-      "bytes": 21616,
-      "sha256": "259a3d0940f42ab60b054641346ed334f9f034117e89e5fb7b0ddf0950a0b31d"
+      "bytes": 19512,
+      "sha256": "b13a6b7410f2ac49b7462dda8e0ba5fc411b9608325fd4069710023ef3d162d1"
     },
     {
       "file": "chat-light.webp",
       "source": ".data/chat-acceptance/chat-light.png",
       "width": 400,
       "height": 805,
-      "bytes": 23276,
-      "sha256": "bfd01e28e335600d6843999931985fb4a2cc3ead137b81f959e024610e9ca79b"
+      "bytes": 21026,
+      "sha256": "e514df0e41f03fbeebea1228ccb0a0106f5d3ccd4e7910f7c20a5423757a1833"
     },
     {
       "file": "chat-narrow.webp",
       "source": ".data/chat-acceptance/chat-responsive-375.png",
       "width": 327,
       "height": 572,
-      "bytes": 14170,
-      "sha256": "8dcde76472d2712d59533d790b90173b8a28e14a23a4bcabfdd6f52dfc9f5486"
+      "bytes": 12832,
+      "sha256": "1ff9c38e72ee7fa3f9d6e6d4967ecf05dfb1561fca45fa2e3da0474af57fdef3"
     },
     {
       "file": "library-light.webp",
       "source": ".data/readme-interface/08-library-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 51092,
-      "sha256": "dfd90fb17fffa3c8cb75641c908ea935f92f86650dc72561051925e28bfe6be0"
+      "bytes": 50994,
+      "sha256": "8e17516d55f019a0b9366384781a56c89236caa2c61b2d41d98221d4a9e59db2"
     },
     {
       "file": "library-dark.webp",
       "source": ".data/readme-interface/08-library-dark.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 47042,
-      "sha256": "40762e7e7a55d23232b8c7a3b5ec6d53d6dc7b156c6ad0b3f4e60f4069714ee7"
+      "bytes": 46938,
+      "sha256": "ab7adf2da0a33213429d94265aa5a0dba545bcfdf03e594781c1819b77b94b19"
     },
     {
       "file": "library-list-light.webp",
       "source": ".data/readme-interface/08-library-list-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 48462,
-      "sha256": "bb81ba76321601c683caac9c0135eae8371e16f1a56d922d1fc00ad18a2675e0"
+      "bytes": 48314,
+      "sha256": "f8c2988e16e9fe61940bb7eae2b38e74af20476dfb29d453d48176df0335688a"
     },
     {
       "file": "library-list-dark.webp",
       "source": ".data/readme-interface/08-library-list-dark.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 45048,
-      "sha256": "b19c8e91d04cadeee8af9ad281509a449bfba1296390746d98a5884f9bad2395"
+      "bytes": 45070,
+      "sha256": "e7d62095d7af65dbda1b45a1a2226c97765a6039ab7c06bcf9c8aff5fa53ee97"
     },
     {
       "file": "templates-light.webp",
       "source": ".data/readme-interface/08-templates-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 88834,
-      "sha256": "89395398d1ada567cf5a9965a3088756a76910d45a3d7cbc885951178e68c60a"
+      "bytes": 89470,
+      "sha256": "920d573b8c7236bb8fb1e504d494ecfb0deb2eb5c900dcb4991e6b91ff74dda9"
     },
     {
       "file": "templates-dark.webp",
       "source": ".data/readme-interface/08-templates-dark.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 81518,
-      "sha256": "8ab4deae7e9e8f796790735a723f22b642597225646623c1d411029b81aa2630"
+      "bytes": 83584,
+      "sha256": "c96795eda848b2afa4346b24a7636d53e35f965bdad7973f9aae6a284e9e1e24"
     },
     {
       "file": "projects-light.webp",
       "source": ".data/readme-interface/08-projects-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 30892,
-      "sha256": "d395c2dc2d6423d28e2292e0bf007352cbe1f4f6dc4f71571709907aa570ddbe"
+      "bytes": 30228,
+      "sha256": "a757975b40ce7a144d012c85d8dd0aa95b4762444795054e7fbb7bf2db0243b9"
     },
     {
       "file": "project-rename-light.webp",
       "source": ".data/readme-interface/08-project-rename-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 67410,
-      "sha256": "c4c24bdc6af210c6fb3ef52014ef06a492eaa28e670abdceb569a8512148db92"
+      "bytes": 65380,
+      "sha256": "05217ef343cc53ce8940e92d8e38a2c96923f5f4b78e863ef4cbcafc71c2b305"
     },
     {
       "file": "settings-light.webp",
       "source": ".data/readme-interface/08-settings-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 55536,
-      "sha256": "3c046f4f8d7bc3cb9308799fbeba4950c6ec5d4dd44f331b75deb7d0f3bf1388"
+      "bytes": 53676,
+      "sha256": "a01d200311617059d26877a00822750d1d388f3a78182af11a389d528015508b"
     },
     {
       "file": "console-dark.webp",
       "source": ".data/readme-interface/08-console-dark.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 39922,
-      "sha256": "7214a392e3d8e7b109994d4cd46e7b47a17e876c51330fe4cfdd6517324eba82"
+      "bytes": 39308,
+      "sha256": "1656a8ce051daa6d6c54c89cb705a46636055e63ea2de50142c1b62661dffa6d"
     },
     {
       "file": "workbench-light.webp",
       "source": ".data/readme-interface/08-studio-light.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 52832,
-      "sha256": "a8c241787e57ef92ecc511beafd38839441805e615bb670acd76c8a8e14afba5"
+      "bytes": 49516,
+      "sha256": "50c041fb056fa2423dc12dde04105242b5758332134f438e612dff23530160c6"
     },
     {
       "file": "workbench-dark.webp",
       "source": ".data/readme-interface/08-studio-dark.png",
       "width": 1440,
       "height": 1000,
-      "bytes": 47956,
-      "sha256": "336953c7e0a547d7868c5a690dbaabad418c33e18e368775210439b6fda283c5"
+      "bytes": 45178,
+      "sha256": "6f471421cb332bf380b1d5a3bd71a70b513bddc727e9b7233eb237aeccc2e9cd"
     },
     {
       "file": "skills-light.webp",
       "source": ".data/readme-skills/skills-light-1440.png",
       "width": 1440,
       "height": 960,
-      "bytes": 65614,
-      "sha256": "5c098015473b9e0ced9cc8b4855895765fe483af07f1f22a51a90270d99a1da7"
+      "bytes": 64492,
+      "sha256": "e372a0cd6787db56a607a7f828557fdfd75eedbbcafa3b59ffb6499628568a84"
     },
     {
       "file": "skills-dark.webp",
       "source": ".data/readme-skills/skills-dark-1440.png",
       "width": 1440,
       "height": 960,
-      "bytes": 59778,
-      "sha256": "270137118f113eb1c75b17462f7ea034b4ed1e868b8767c4ff8539382c0e38ad"
+      "bytes": 60250,
+      "sha256": "e566c844c94d26d84aea97c1e9bd9fa82f946928e6f0f6d2fa4289e2005dedd5"
     },
     {
       "file": "skills-install-light.webp",
       "source": ".data/readme-skills/skills-install-light.png",
       "width": 1440,
       "height": 960,
-      "bytes": 111588,
-      "sha256": "b7f3aed59d6d5e92cf231b4f3fb0382d67ec16443099ca1f5f3b778b8176c1e2"
+      "bytes": 110042,
+      "sha256": "fc758cb852acaca224a59d67aa15781f8875faf217d6bcbaa448463b60a515e1"
     }
   ]
 }

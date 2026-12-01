@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "time": "2026-12-01T09:04:13.069Z",
+  "time": "2026-12-01T09:35:22.563Z",
   "environment": {
     "api": "real Fastify",
     "database": "PostgreSQL WASM over real TCP protocol/pg driver (not native PostgreSQL)",
@@ -29,8 +29,8 @@
     "1280px 视口、340px 最小侧栏：输入工具栏/附件不溢出，长代码与宽表格只在各自区域横滚",
     "收起再展开侧栏，历史、草稿和未发送附件完整保留",
     "侧栏宽度刷新后保留，非法和越界持久值自动恢复到有效范围",
-    "正文与输入区 14px、身份标签 13px，消息标题保持清晰字号层级",
-    "侧栏标题与上下文共 50px、轮次间距 10px、消息间距 9px，正文保持 14px / 21px",
+    "正文、输入与身份标签对齐 MRI 的 12px，消息标题保持清晰字号层级",
+    "侧栏标题与上下文共 32px、轮次与消息间距 4px，正文对齐 MRI 的 12px / 18px",
     "900/768/375px 窗口内助手与输入区完整可见，无侧栏横向溢出"
   ],
   "submissions": 6,
@@ -62,17 +62,20 @@
     }
   ],
   "typography": {
-    "body": 14,
-    "title": 15,
-    "input": 14,
-    "label": 13
+    "body": 12,
+    "title": 13,
+    "input": 12,
+    "label": 12
   },
   "density": {
-    "headerHeight": 44,
+    "inputHeight": 32,
+    "composerHeight": 99,
+    "headingSameRow": true,
+    "headerHeight": 32,
     "contextHeight": 16,
-    "turnPadding": 10,
-    "messageGap": 9,
-    "bodyLineHeight": 21
+    "turnPadding": 4,
+    "messageGap": 4,
+    "bodyLineHeight": 18
   },
   "layoutAudit": {
     "viewport": 1280,
@@ -86,24 +89,24 @@
       },
       {
         "selector": ".composer-controls",
-        "width": 306,
-        "scrollWidth": 306,
+        "width": 320,
+        "scrollWidth": 320,
         "overflowX": "visible"
       },
       {
         "selector": ".chat-attachments",
-        "width": 306,
-        "scrollWidth": 306,
+        "width": 320,
+        "scrollWidth": 320,
         "overflowX": "auto"
       }
     ],
     "code": {
-      "width": 314,
+      "width": 318,
       "scrollWidth": 4052,
       "overflowX": "auto"
     },
     "table": {
-      "width": 316,
+      "width": 320,
       "scrollWidth": 1729,
       "overflowX": "auto"
     }

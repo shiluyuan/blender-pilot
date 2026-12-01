@@ -1,7 +1,7 @@
 {
-  "applicationRevision": "d018ed44068817303128b6da313b9031414f2363",
-  "packagedAt": "2026-12-01T09:14:50.229Z",
-  "capturedAt": "2026-12-01T09:04:24.071Z",
+  "applicationRevision": "62a038c1d29d08fce6063773f972ed8d69f977b6",
+  "packagedAt": "2026-12-01T09:38:02.656Z",
+  "capturedAt": "2026-12-01T09:35:59.668Z",
   "scope": "Actual Blender desktop over authenticated VNC in the production web UI; original browser pixels, lossless WebP, no compositing or retouching.",
   "blender": "4.3.2",
   "codex": "passed",
@@ -12,19 +12,19 @@
   "images": [
     {
       "file": "workbench-light.webp",
-      "source": ".data/mri-native-accepted/workbench-light.png",
+      "source": ".data/density-native-final/workbench-light.png",
       "width": 1600,
       "height": 1000,
-      "bytes": 355158,
-      "sha256": "1cf5443f1536b8d82ee7fae40ec8485ec32e20b6c54ad3f38516568db70d863e"
+      "bytes": 372868,
+      "sha256": "4e092b4e03fd8f8787b8599bf8cc6aaee909f64d234af3282c560c23fbb4103a"
     },
     {
       "file": "workbench-dark.webp",
-      "source": ".data/mri-native-accepted/workbench-dark.png",
+      "source": ".data/density-native-final/workbench-dark.png",
       "width": 1600,
       "height": 1000,
-      "bytes": 355298,
-      "sha256": "681ba046647c3fbf405821147cfc678d7fd0cff9e372c10efeb0f5f486dc86de"
+      "bytes": 371538,
+      "sha256": "56e03a0bcbaf4f38973edb513b97e1f914feea9f324869fae710d71e1747af0b"
     }
   ]
 }
