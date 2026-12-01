@@ -81,6 +81,9 @@ import { useSystemHealth } from "./useSystemHealth";
 import { SystemStatus, workspaceHealth } from "./SystemStatus";
 import "./styles.css";
 import "./chat/conversation.css";
+import "./design/workbench.css";
+import { Navigation } from "./components/Navigation";
+import { ProjectsPanel } from "./projects/ProjectsPanel";
 const labels: Record<string, string> = {
   queued: "等待执行",
   running: "执行中",
@@ -609,20 +612,7 @@ function App() {
             )}
           </button>
         </div>
-        <nav>
-          {nav.map(([id, title, Icon]) => (
-            <button
-              key={id}
-              className={page === id ? "rail-button selected" : "rail-button"}
-              title={title}
-              aria-label={title}
-              onClick={() => setPage(id)}
-            >
-              <Icon size={18} />
-              {sidebarOpen && <span>{title}</span>}
-            </button>
-          ))}
-        </nav>
+        <Navigation page={page} expanded={sidebarOpen} onNavigate={setPage} />
         {sidebarOpen && (
           <div className="project-explorer">
             <div className="section-label">
@@ -726,9 +716,14 @@ function App() {
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <div className="brand-text">
-            blender <strong>pilot</strong>
-            <span className="beta">STUDIO</span>
+          <div className="workspace-location">
+            <span>工作空间</span>
+            <ChevronRight size={12} />
+            <strong>
+              {page === "settings"
+                ? "模型设置"
+                : nav.find((item) => item[0] === page)?.[1]}
+            </strong>
           </div>
           <span className="divider" />
           <div className="project-picker">
@@ -957,78 +952,27 @@ function App() {
               )}
             </div>
             {page === "projects" && (
-              <div className="page-content projects-page">
-                <PageHeading
-                  eyebrow="WORKSPACES"
-                  title="项目"
-                  description="每个项目拥有独立 Blender 场景和对话，共享可复用素材。"
-                  action={
-                    <button
-                      className="primary"
-                      onClick={() => {
-                        setModal("project");
-                      }}
-                    >
-                      <Plus size={14} />
-                      新建项目
-                    </button>
-                  }
-                />
-                <div className="project-list">
-                  {projects.map((p) => (
-                    <div key={p.id} className="project-row">
-                      <Box size={20} />
-                      <div>
-                        <strong>{p.name}</strong>
-                        <small>
-                          {date(p.updatedAt)} ·{" "}
-                          {openIds.includes(p.id) ? "实例已打开" : "按需启动"}
-                        </small>
-                        {health?.execution?.studios?.find(
-                          (s: any) => s.projectId === p.id,
-                        )?.status === "failed" && (
-                          <p className="error">
-                            {
-                              health?.execution?.studios?.find(
-                                (s: any) => s.projectId === p.id,
-                              )?.error
-                            }
-                            <button
-                              onClick={() =>
-                                void action(
-                                  () => closeProject(p),
-                                  "故障实例已关闭，可以重新打开",
-                                )
-                              }
-                            >
-                              关闭故障实例
-                            </button>
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => {
-                          setEditingProject(p);
-                        }}
-                      >
-                        重命名
-                      </button>
-                      <button
-                        disabled={opening === p.id}
-                        onClick={() =>
-                          void action(async () => {
-                            await chooseProject(p);
-                            setPage("studio");
-                          })
-                        }
-                      >
-                        {opening === p.id ? "启动中…" : "打开项目"}
-                        <ChevronRight size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ProjectsPanel
+                projects={projects}
+                openIds={openIds}
+                opening={opening}
+                health={health}
+                stale={healthStale}
+                onCreate={() => setModal("project")}
+                onRename={setEditingProject}
+                onOpen={(p) =>
+                  void action(async () => {
+                    await chooseProject(p);
+                    setPage("studio");
+                  })
+                }
+                onClose={(p) =>
+                  void action(
+                    () => closeProject(p),
+                    "故障实例已关闭，可以重新打开",
+                  )
+                }
+              />
             )}
             {page === "library" && (
               <LibraryPanel

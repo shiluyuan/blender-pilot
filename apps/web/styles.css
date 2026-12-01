@@ -1,70 +1,5 @@
-/* Reference: https://voicestudio.sh/, inspected 2026-10-25.
-   Neutral charcoal surfaces, warm white actions; no plum/purple canvas. */
-:root {
-  font-family:
-    "Inter",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    "PingFang SC",
-    "Microsoft YaHei",
-    "Noto Sans CJK SC",
-    sans-serif;
-  --font-body: 14px;
-  --font-label: 13px;
-  --font-caption: 12px;
-  --line-reading: 1.75;
-  color-scheme: dark;
-  --bg: #101112;
-  --chrome: #0c0d0e;
-  --panel: #171819;
-  --raised: #202122;
-  --input: #0c0d0e;
-  --hover: #292a2b;
-  --line: #353638;
-  --soft-line: #27282a;
-  --text: #eeede8;
-  --muted: #b4b3ac;
-  --faint: #9c9b94;
-  --accent: #e7e5dc;
-  --accent-ink: #151515;
-  --accent-soft: #2c2d2e;
-  --action: #eeece5;
-  --action-ink: #151515;
-  --success: #76c5a1;
-  --warning: #dfbb78;
-  --error: #f2a09b;
-  --shadow: 0 20px 80px #0005;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f7f7f4;
-  --chrome: #efefec;
-  --panel: #ffffff;
-  --raised: #ffffff;
-  --input: #ffffff;
-  --hover: #e7e7e2;
-  --line: #d2d2cb;
-  --soft-line: #e6e6df;
-  --text: #202120;
-  --muted: #62635e;
-  --faint: #676862;
-  --accent: #292a28;
-  --accent-ink: #ffffff;
-  --accent-soft: #e5e5df;
-  --action: #222321;
-  --action-ink: #ffffff;
-  --success: #11724d;
-  --warning: #895a14;
-  --error: #a02c36;
-  --shadow: 0 20px 80px #20212020;
-}
+@import "./design/tokens.css";
+
 * {
   box-sizing: border-box;
 }
@@ -89,7 +24,7 @@ button,
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--raised);
   color: var(--text);
   min-height: 32px;
@@ -191,7 +126,7 @@ select {
   color: var(--text);
   border: 1px solid var(--line);
   background: var(--input);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 8px 10px;
   min-width: 0;
 }
@@ -824,7 +759,7 @@ button svg {
 }
 .composer {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--panel);
   transition: border-color 0.2s;
 }
@@ -1077,7 +1012,7 @@ button svg {
   margin-top: 10px;
   background: color-mix(in srgb, var(--error) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--error) 22%, transparent);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--error);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -1088,7 +1023,7 @@ button svg {
   gap: 8px;
   font-size: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 10px;
   margin: 10px 0;
   text-decoration: none;
@@ -1132,7 +1067,7 @@ button svg {
   display: flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 0 9px;
   gap: 5px;
   background: var(--input);
@@ -1151,7 +1086,7 @@ button svg {
   display: flex;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   gap: 1px;
 }
 .segmented button {
@@ -1344,7 +1279,7 @@ button svg {
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   color: var(--muted);
 }
 .snapshot-row strong {
@@ -1429,7 +1364,7 @@ button svg {
 .console-log {
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--input);
   max-height: 420px;
   overflow: auto;
@@ -1479,7 +1414,7 @@ button svg {
   color: var(--faint);
   padding: 9px 11px;
   font-size: 12px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
 }
 .settings-nav .active {
   color: var(--text);
@@ -1516,7 +1451,7 @@ button svg {
   align-items: center;
   border: 1px solid var(--line);
   background: var(--input);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 0 11px;
   gap: 5px;
   color: var(--muted);
@@ -1600,7 +1535,7 @@ button svg {
   margin-top: 15px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--raised);
   overflow-wrap: anywhere;
 }
@@ -1761,7 +1696,7 @@ button svg {
   padding: 15px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   box-shadow: var(--shadow);
   max-height: 300px;
   overflow: auto;
@@ -2529,7 +2464,7 @@ button svg {
   background: var(--accent-soft);
   padding: 10px 12px;
   margin-bottom: 18px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   flex-wrap: wrap;
   font-size: 12px;
 }
@@ -2539,7 +2474,7 @@ button svg {
 .operation-receipt {
   padding: 12px 15px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   margin-bottom: 16px;
   font-size: 12px;
   max-height: 140px;

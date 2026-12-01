@@ -58,7 +58,7 @@ await writeFile(
       model: report.model,
       mode: report.mode,
       database: report.databaseValidation,
-      report: "../../validation/reply-native.json",
+      report: "../../validation/mri-native.json",
       images,
     },
     null,

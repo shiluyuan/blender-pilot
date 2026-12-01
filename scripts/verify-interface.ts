@@ -222,7 +222,10 @@ try {
     "workspace ready",
   );
   const capture = async (name: string) => {
-    await page.screenshot({ path: path.join(output, name) });
+    await page.screenshot({
+      path: path.join(output, name),
+      animations: "disabled",
+    });
     screenshots.push(name);
   };
   const nav = async (name: string) => {
@@ -714,6 +717,178 @@ try {
       await refresh();
     }
 
+    // New workbench controls exercise real state rather than screenshot-only styling.
+    await nav("项目");
+    await page.getByLabel("搜索项目", { exact: true }).fill("角色创作");
+    assert.equal(await page.locator(".project-row").count(), 1);
+    assert.match(await page.locator(".project-row").innerText(), /角色创作/);
+    await page.getByLabel("搜索项目", { exact: true }).fill("no-such-project");
+    await page.getByText("没有匹配的项目", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+    assert.equal(await page.locator(".project-row").count(), 2);
+    await page.getByLabel("项目范围", { exact: true }).selectOption("open");
+    assert.equal(await page.locator(".project-row").count(), 2);
+    await page.getByLabel("项目排序", { exact: true }).selectOption("name");
+    const projectNames = await page
+      .locator(".project-row strong")
+      .allTextContents();
+    assert.deepEqual(
+      projectNames,
+      [...projectNames].sort((a, b) => a.localeCompare(b)),
+    );
+    const rowHeight = await page
+      .locator(".project-row")
+      .first()
+      .evaluate((node) => node.getBoundingClientRect().height);
+    assert(rowHeight <= 66, "project rows use compact workbench density");
+    pass("项目搜索、空状态清除、已打开筛选与名称排序均使用实际项目数据");
+
+    await nav("素材库");
+    await page.getByText("木质休闲椅 · Fixture", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "列表视图", exact: true }).click();
+    assert.match(
+      (await page.getByTestId("library-collection").getAttribute("class")) ||
+        "",
+      /list/,
+    );
+    await page.getByLabel("选择 木质休闲椅 · Fixture", { exact: true }).check();
+    await page.getByRole("button", { name: "网格视图", exact: true }).click();
+    assert(
+      await page
+        .getByLabel("选择 木质休闲椅 · Fixture", { exact: true })
+        .isChecked(),
+    );
+    await page.getByRole("button", { name: "列表视图", exact: true }).click();
+    await page
+      .getByRole("button", { name: "清除素材选择", exact: true })
+      .click();
+    await capture("mri-library-list-dark.png");
+    await nav("项目");
+    await nav("素材库");
+    await page.getByText("木质休闲椅 · Fixture", { exact: true }).waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "列表视图", exact: true })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.getByLabel("搜索素材", { exact: true }).fill("木质休闲椅");
+    await wait(
+      async () => (await page.locator(".library-card").count()) === 1,
+      "library search settled",
+    );
+    assert.match(await page.locator(".library-card").innerText(), /木质休闲椅/);
+    await page.getByLabel("搜索素材", { exact: true }).fill("");
+    await wait(
+      async () => (await page.locator(".library-card").count()) === 4,
+      "all library assets restored",
+    );
+    pass(
+      "素材网格与列表切换保留选择，视图偏好跨页面保留，搜索仍由真实 API 返回",
+    );
+
+    for (const width of [768, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const name of ["素材库", "项目", "模型设置"]) {
+        await nav(name);
+        const overflow = await page
+          .locator(".main-content")
+          .evaluate((node) => node.scrollWidth > node.clientWidth + 1);
+        assert.equal(
+          overflow,
+          false,
+          `${name} has no internal overflow at ${width}px`,
+        );
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await nav("模型设置");
+    await page
+      .getByRole("button", { name: "自动视觉检查", exact: true })
+      .click();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "自动视觉检查", exact: true })
+        .getAttribute("aria-current"),
+      "location",
+    );
+    assert(
+      await page
+        .locator(".settings-section")
+        .first()
+        .evaluate((node) => node === document.activeElement),
+    );
+    await page.getByRole("button", { name: "执行环境", exact: true }).click();
+    assert(
+      await page
+        .locator(".settings-section")
+        .last()
+        .evaluate((node) => node === document.activeElement),
+    );
+    await page.getByRole("button", { name: "Codex 模型", exact: true }).click();
+    assert(
+      await page
+        .locator(".settings-title")
+        .evaluate((node) => node === document.activeElement),
+    );
+    pass(
+      "设置分区可点击定位并移动焦点；项目、素材与设置在 768/375px 无内部横向溢出",
+    );
+    await nav("素材库");
+    await page.getByRole("button", { name: "网格视图", exact: true }).click();
+
+    // The suite uses Chromium single-process mode, which supports one context.
+    const recoveryPage = await context.newPage();
+    try {
+      recoveryPage.on("pageerror", (error) => errors.push(String(error)));
+      await recoveryPage.route("**/assets/rfb-*.js", (route) =>
+        route.abort("failed"),
+      );
+      await recoveryPage.goto(base);
+      await recoveryPage
+        .getByRole("button", { name: "工作台", exact: true })
+        .first()
+        .click();
+      const activeViewport = recoveryPage.locator(
+        ".project-viewport:not(.hidden)",
+      );
+      await activeViewport.getByTestId("viewport-load-failed").waitFor();
+      assert(
+        await recoveryPage.locator(".composer textarea").isVisible(),
+        "failed desktop chunk cannot crash chat",
+      );
+      await recoveryPage.unroute("**/assets/rfb-*.js");
+      const transportResponse = recoveryPage.waitForResponse(
+        (response) =>
+          /\/assets\/rfb-[^/]+\.js$/.test(response.url()) && response.ok(),
+      );
+      await activeViewport
+        .getByRole("button", { name: "重新加载页面", exact: true })
+        .click();
+      await transportResponse;
+      // This fixture has no VNC server. A loaded client reaches the ordinary
+      // connection recovery state; real canvas rendering is verified natively.
+      await activeViewport
+        .getByText("等待 Blender 执行环境", { exact: true })
+        .waitFor();
+      assert.equal(
+        await recoveryPage.getByTestId("viewport-load-failed").count(),
+        0,
+      );
+    } catch (error) {
+      await recoveryPage.screenshot({
+        path: path.join(output, "transport-failure.png"),
+      });
+      console.log(
+        "TRANSPORT DIAGNOSTIC",
+        (await recoveryPage.locator("body").innerText()).slice(0, 2000),
+      );
+      throw error;
+    } finally {
+      await recoveryPage.close();
+    }
+    pass("桌面传输按需加载；组件网络失败不影响对话，恢复网络后可重新加载视口");
+
     for (const theme of ["dark", "light"] as const) {
       if ((await page.locator("html").getAttribute("data-theme")) !== theme)
         await page
@@ -744,6 +919,15 @@ try {
           );
         }
         await capture(`08-${slug}-${theme}.png`);
+        if (slug === "library") {
+          await page
+            .getByRole("button", { name: "列表视图", exact: true })
+            .click();
+          await capture(`08-library-list-${theme}.png`);
+          await page
+            .getByRole("button", { name: "网格视图", exact: true })
+            .click();
+        }
         if (slug === "projects") {
           await page
             .getByRole("button", { name: "重命名", exact: true })

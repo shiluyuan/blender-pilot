@@ -18,6 +18,8 @@ const sources = [
   [".data/chat-acceptance", "chat-responsive-375.png", "chat-narrow"],
   [".data/readme-interface", "08-library-light.png", "library-light"],
   [".data/readme-interface", "08-library-dark.png", "library-dark"],
+  [".data/readme-interface", "08-library-list-light.png", "library-list-light"],
+  [".data/readme-interface", "08-library-list-dark.png", "library-list-dark"],
   [".data/readme-interface", "08-templates-light.png", "templates-light"],
   [".data/readme-interface", "08-templates-dark.png", "templates-dark"],
   [".data/readme-interface", "08-projects-light.png", "projects-light"],

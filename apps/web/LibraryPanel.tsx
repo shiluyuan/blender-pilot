@@ -19,6 +19,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { api, post, bytes, date, upload } from "./api";
+import { ViewModeToggle } from "./components/ViewModeToggle";
 import type { LibraryAsset } from "../../packages/contracts/library";
 const categories = [
   ["all", "全部素材", Layers3],
@@ -39,6 +40,12 @@ export function LibraryPanel({
   onUse: (assets: LibraryAsset[]) => void;
   notify: (text: string) => void;
 }) {
+  const [view, setView] = useState<"grid" | "list">(() =>
+    localStorage.getItem("pilot-library-view") === "list" ? "list" : "grid",
+  );
+  useEffect(() => {
+    localStorage.setItem("pilot-library-view", view);
+  }, [view]);
   const [items, setItems] = useState<LibraryAsset[]>([]),
     [total, setTotal] = useState(0),
     [page, setPage] = useState(0),
@@ -146,6 +153,7 @@ export function LibraryPanel({
             <button
               key={id}
               className={category === id && !favorite ? "active" : ""}
+              aria-pressed={category === id && !favorite}
               onClick={() => {
                 setCategory(id);
                 setFavorite(false);
@@ -191,7 +199,11 @@ export function LibraryPanel({
             前往原站下载或购买，再上传文件。使用范围遵循原素材许可。
           </small>
         </aside>
-        <section className="library-results" aria-label="素材列表">
+        <section
+          className="library-results"
+          aria-label="素材列表"
+          aria-busy={loading}
+        >
           <div className="filterbar">
             <div className="search">
               <Search size={15} />
@@ -205,7 +217,10 @@ export function LibraryPanel({
                 }}
               />
             </div>
-            <span className="count">{total} 项</span>
+            <span className="count" role="status">
+              {loading ? "正在更新…" : `${total} 项`}
+            </span>
+            <ViewModeToggle value={view} onChange={setView} />
             <button
               className="icon"
               aria-label="刷新素材库"
@@ -261,13 +276,16 @@ export function LibraryPanel({
               {error}
               <button onClick={() => setRevision((x) => x + 1)}>重试</button>
             </div>
-          ) : loading ? (
+          ) : loading && !items.length ? (
             <div className="library-empty" role="status">
               正在读取素材…
             </div>
           ) : (
             <>
-              <div className="asset-collection grid">
+              <div
+                className={"asset-collection library-collection " + view}
+                data-testid="library-collection"
+              >
                 {items.map((a) => (
                   <article
                     className={

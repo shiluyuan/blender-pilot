@@ -746,7 +746,10 @@ try {
     await page.locator(".chat-timeline").evaluate((node: HTMLElement) => {
       node.scrollTop = 0;
     });
-    await page.screenshot({ path: path.join(dir, "workbench-dark.png") });
+    await page.screenshot({
+      path: path.join(dir, "workbench-dark.png"),
+      animations: "disabled",
+    });
     const canvas = await page.locator(".rfb-host canvas").elementHandle();
     await page
       .getByRole("button", { name: "收起助手", exact: true })
@@ -762,7 +765,10 @@ try {
       node.scrollTop = 0;
     });
     await page.mouse.move(10, 10);
-    await page.screenshot({ path: path.join(dir, "workbench-light.png") });
+    await page.screenshot({
+      path: path.join(dir, "workbench-light.png"),
+      animations: "disabled",
+    });
     await page.getByRole("button", { name: "切换主题" }).click();
     await page.getByRole("button", { name: "截图", exact: true }).click();
     await page.locator(".attachments").getByText("当前场景截图").waitFor();

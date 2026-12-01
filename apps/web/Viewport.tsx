@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import RFB from "@novnc/novnc";
 import { Monitor, RefreshCw, Maximize2, MousePointer2 } from "lucide-react";
 import { api, fileUrl, checkAuthentication } from "./api";
 export function Viewport({
@@ -15,33 +14,48 @@ export function Viewport({
 }) {
   const host = useRef<HTMLDivElement>(null),
     rfb = useRef<any>(null);
+  const controlBlocked = useRef(busy);
   const [status, setStatus] = useState("connecting"),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!host.current || nativeWindow) return;
     let disposed = false;
-    const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/desktop?projectId=${encodeURIComponent(projectId)}`;
-    const client = new RFB(host.current, url, { shared: true });
-    rfb.current = client;
-    client.scaleViewport = true;
-    client.resizeSession = true;
-    client.background = "#1c1e20";
-    client.viewOnly = busy;
-    client.addEventListener("connect", () => setStatus("connected"));
+    let client: any;
+    setStatus("connecting");
     const disconnected = () => {
       if (disposed) return;
       setStatus("disconnected");
       void checkAuthentication();
     };
-    client.addEventListener("disconnect", disconnected);
-    client.addEventListener("securityfailure", disconnected);
+    // Desktop transport is loaded only when a remote Blender view is needed.
+    // Native-window mode and the rest of the workbench do not pay this cost.
+    void import("@novnc/novnc")
+      .then(({ default: RFB }) => {
+        if (disposed || !host.current) return;
+        const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/desktop?projectId=${encodeURIComponent(projectId)}`;
+        client = new RFB(host.current, url, { shared: true });
+        rfb.current = client;
+        client.scaleViewport = true;
+        client.resizeSession = true;
+        client.background = "#1c1e20";
+        client.viewOnly = controlBlocked.current;
+        client.addEventListener("connect", () => {
+          if (!disposed) setStatus("connected");
+        });
+        client.addEventListener("disconnect", disconnected);
+        client.addEventListener("securityfailure", disconnected);
+      })
+      .catch(() => {
+        if (!disposed) setStatus("load-failed");
+      });
     return () => {
       disposed = true;
-      client.disconnect();
-      rfb.current = null;
+      client?.disconnect();
+      if (rfb.current === client) rfb.current = null;
     };
   }, [attempt, projectId, nativeWindow]);
   useEffect(() => {
+    controlBlocked.current = busy;
     if (rfb.current) rfb.current.viewOnly = busy;
   }, [busy]);
   const [preview, setPreview] = useState<string>();
@@ -119,7 +133,9 @@ export function Viewport({
             ? "Blender 实时视口"
             : status === "connecting"
               ? "正在连接 Blender"
-              : "Blender 连接已断开"}
+              : status === "load-failed"
+                ? "视口组件加载失败"
+                : "Blender 连接已断开"}
         </span>
         <span className="viewport-actions">
           <span className="muted">
@@ -137,26 +153,45 @@ export function Viewport({
       </div>
       <div ref={host} className="rfb-host" tabIndex={0} />
       {status !== "connected" && (
-        <div className="viewport-offline">
+        <div
+          className="viewport-offline"
+          data-testid={
+            status === "load-failed"
+              ? "viewport-load-failed"
+              : "viewport-offline"
+          }
+        >
           <Monitor size={34} strokeWidth={1} />
           <h3>
             {status === "connecting"
               ? "连接你的创作空间"
-              : "等待 Blender 执行环境"}
+              : status === "load-failed"
+                ? "视口组件加载失败"
+                : "等待 Blender 执行环境"}
           </h3>
           <p>
-            真实 Blender 画面会显示在这里。
-            <br />
-            首次启动需要加载桌面与 MCP 插件。
+            {status === "load-failed" ? (
+              "界面文件未能加载，请检查网络后重新加载页面。"
+            ) : (
+              <>
+                真实 Blender 画面会显示在这里。
+                <br />
+                首次启动需要加载桌面与 MCP 插件。
+              </>
+            )}
           </p>
           <button
             onClick={() => {
+              if (status === "load-failed") {
+                location.reload();
+                return;
+              }
               setStatus("connecting");
               setAttempt((x) => x + 1);
             }}
           >
             <RefreshCw size={14} />
-            重新连接
+            {status === "load-failed" ? "重新加载页面" : "重新连接"}
           </button>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Activity,
   Camera,
@@ -18,6 +18,20 @@ export function Settings({
   onSaved: () => void;
   notify: (s: string) => void;
 }) {
+  const [section, setSection] = useState("model");
+  const modelSection = useRef<HTMLDivElement>(null);
+  const visionSection = useRef<HTMLDivElement>(null);
+  const runtimeSection = useRef<HTMLDivElement>(null);
+  const moveTo = (id: string) => {
+    setSection(id);
+    const target = {
+      model: modelSection,
+      vision: visionSection,
+      runtime: runtimeSection,
+    }[id];
+    target?.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    target?.current?.focus({ preventScroll: true });
+  };
   const [form, setForm] = useState({
       baseUrl: "",
       model: "",
@@ -53,22 +67,29 @@ export function Settings({
         description="连接你的模型服务。配置仅保存在服务器，Key 不会回传到浏览器。"
       />
       <div className="settings-layout">
-        <div className="settings-nav">
-          <span className="active">
-            <Command size={16} />
-            Codex 模型
-          </span>
-          <span>
-            <Camera size={16} />
-            自动视觉检查
-          </span>
-          <span>
-            <Server size={16} />
-            执行环境
-          </span>
-        </div>
+        <nav className="settings-nav" aria-label="设置分区">
+          {[
+            ["model", "Codex 模型", Command],
+            ["vision", "自动视觉检查", Camera],
+            ["runtime", "执行环境", Server],
+          ].map(([id, title, Icon]) => {
+            const SectionIcon = Icon as typeof Command;
+            return (
+              <button
+                key={String(id)}
+                type="button"
+                className={section === id ? "active" : ""}
+                aria-current={section === id ? "location" : undefined}
+                onClick={() => moveTo(String(id))}
+              >
+                <SectionIcon size={15} />
+                {String(title)}
+              </button>
+            );
+          })}
+        </nav>
         <div className="settings-main">
-          <div className="settings-title">
+          <div className="settings-title" ref={modelSection} tabIndex={-1}>
             <div className="engine-icon">
               <Command size={24} />
             </div>
@@ -188,7 +209,7 @@ export function Settings({
             </div>
             {result && <div className="test-result">{result}</div>}
           </form>
-          <div className="settings-section">
+          <div className="settings-section" ref={visionSection} tabIndex={-1}>
             <h3>
               <Camera size={16} />
               自动截图与视觉检查<span className="badge">默认开启</span>
@@ -212,7 +233,7 @@ export function Settings({
               流式协议。连接测试通过后，仍需用真实创作任务验证。
             </small>
           </div>
-          <div className="settings-section">
+          <div className="settings-section" ref={runtimeSection} tabIndex={-1}>
             <h3>
               <Server size={16} />
               执行环境
