@@ -25,9 +25,9 @@ Blender Pilot is a self-hosted creative workspace built around **Blender, Codex,
 
 ## Why Blender Pilot?
 
-- **Create through conversation.** Stream responses, inspect tool activity, stop a task, and continue in the same project. Configure your model URL, API key, and model in Settings.
+- **Create through conversation.** One resumable stream per conversation, paginated history, prompt recall, and independently scrolling execution details. Stop a task and continue in the same project. Configure your model URL, API key, and model in Settings.
 - **See what the agent sees.** Capture Blender views, attach reference images and Markdown documents, and request multi-view checks before saving.
-- **Build an asset collection.** Upload your own models, organize reusable characters, props, and scenes, then bring them into another project.
+- **Build an asset collection.** Upload models, organize characters, props and scenes in a compact table or grid, and batch import across projects. Type `@` to pick project files or shared assets for a conversation.
 - **Work across projects.** Open independent Blender instances with separate conversations. Rename projects without changing their files or history.
 - **Keep the runtime local.** Use an existing Blender installation with the native launcher, or let Docker provision an isolated environment.
 - **Extend your workflow.** Install skills from uploads or the supported public GitHub/npx installation flow; reuse parameterized scene templates.
@@ -106,7 +106,7 @@ Importing a `.blend` library asset appends objects to the current scene. ZIP upl
 
 ## Screenshots
 
-All screenshots below were recaptured on **2026-12-01** from the [MRI-inspired workbench revision](https://github.com/shiluyuan/blender-pilot/commit/62a038c1d29d08fce6063773f972ed8d69f977b6). The main images show **real Blender 4.3.2 and the current 380px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Layout and acceptance](docs/mri-workbench-upgrade.md).
+All screenshots below were recaptured on **2026-12-01** from the [conversation and resource workspace revision](https://github.com/shiluyuan/blender-pilot/commit/16453fef7fc3b1c9045f03880095f9d954fabed2). The main images show **real Blender 4.3.2 and the current 380px conversation sidebar** together. The native Codex/MCP/Blender chain was exercised with deterministic model responses; no live inference is claimed. Other interface details use explicit local fixtures. [Real desktop provenance](docs/screenshots/workbench/README.md) · [Architecture and acceptance](docs/conversation-and-resources.md).
 
 ### Blender + AI copilot
 
@@ -199,6 +199,8 @@ npm run check
 Tests use a real PostgreSQL URL (`PILOT_TEST_DATABASE_URL`) or an isolated Docker database. Restricted environments can explicitly select `PILOT_TEST_POSTGRES_MODE=wasm-wire`; that is a test substitute and is **not native PostgreSQL acceptance**. Native Blender and model checks are separate from unit/API tests. [Contributing and validation →](CONTRIBUTING.md)
 
 ## Documentation
+
+- [Conversation streaming and resource workspace](docs/conversation-and-resources.md)
 
 - [Native deployment: reuse installed Blender](docs/native-deployment.md)
 - [Docker deployment](docs/deployment.md) · [Production acceptance](docs/deployment-acceptance.md)

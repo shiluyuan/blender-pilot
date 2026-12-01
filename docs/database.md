@@ -57,3 +57,9 @@ docker compose --env-file .env --profile bundled-db run --rm --no-deps web \
 ## 备份
 
 数据库与 `--data-dir` 必须一起保存。推荐停止 Web/Studio 后 `pg_dump -Fc`，再归档本地文件目录，完成后重新启动。PostgreSQL 原始目录的冷备应在数据库也停止后执行。恢复到另一个主机时保持应用内路径 `/data` 与 uid/gid 1000，并保留 vault 主密钥。
+
+## 会话事件迁移（版本 5）
+
+`sessions.event_cursor` 与 `conversation_events` 提供会话级有序回放。事件和变化后的任务回执通过事务触发器记入会话日志；同一会话行锁保证游标与提交顺序一致，不使用全局写锁。原始 `events` 继续保留，用于完整历史快照和单任务兼容接口。新增日志会增加数据库占用，应纳入现有备份与容量监控。
+
+读取快照使用一致事务水位，实时通知通过 PostgreSQL LISTEN/NOTIFY 唤醒，遗漏通知由周期对账恢复。[协议与迁移说明](conversation-and-resources.md)。

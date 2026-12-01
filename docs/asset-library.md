@@ -2,7 +2,7 @@
 
 素材库保存可跨项目使用的内容；原有「资源库」仍保存当前项目上传的参考图、模型和纹理。元数据保存在部署的 PostgreSQL 中，内容文件保存在本地目录，无需对象存储或云服务。
 
-![素材库界面（合成验收素材）](screenshots/library-dark.png)
+![素材库界面（合成验收素材）](screenshots/latest/library-list-light.webp)
 
 ## 制作一次，在不同项目使用
 

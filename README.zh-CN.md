@@ -24,9 +24,9 @@ Blender Pilot 是一个可自行部署的 Blender 创作工作台。通过右侧
 
 ## 核心能力
 
-- **对话创作**：流式回复、工具执行记录、中断与继续、参考图片和 Markdown 文件。
+- **对话创作**：会话级流式回复与断线续传、历史分页、输入历史、独立滚动的执行过程，支持中断与继续、参考图片和 Markdown 文件。
 - **视觉反馈**：Blender 截图、多视角检查、保存与快照恢复。
-- **可复用素材库**：上传自己的模型、人物、物品与场景，分类管理，跨项目引用与组合。
+- **可复用素材库**：紧凑表格与网格视图、跨页选择、批量导入，分类管理人物、物品与场景；输入 `@` 选择项目文件或共享素材。
 - **多项目工作**：独立 Blender 实例与对话，支持项目重命名；创建请求可安全重试。
 - **直接利用本机 Blender**：本机后端、本机文件、本机 Blender，也保留 Docker 部署。
 - **模板与技能**：参数化模板、技能文件上传和支持的公共 GitHub/npx 安装流程。
@@ -97,7 +97,7 @@ ZIP 上限为压缩 100 MiB / 解压 512 MiB；`.blend` 素材以追加对象方
 
 ## 界面展示
 
-以下全部截图于 **2026-12-01** 基于[参考 MRI Data Agent 的新版工作台](https://github.com/shiluyuan/blender-pilot/commit/62a038c1d29d08fce6063773f972ed8d69f977b6)重新拍摄。主图为 **真实 Blender 4.3.2＋当前默认 380px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [排版与验收记录](docs/mri-workbench-upgrade.md)。
+以下全部截图于 **2026-12-01** 基于[新版对话与素材工作台](https://github.com/shiluyuan/blender-pilot/commit/16453fef7fc3b1c9045f03880095f9d954fabed2)重新拍摄。主图为 **真实 Blender 4.3.2＋当前默认 380px 右侧助手**，已运行原生 Codex/MCP/Blender 链路；模型回复使用本地协议测试数据，不宣称真实模型推理。其他界面细节使用明确的本地演示数据。[真实工作台截图来源](docs/screenshots/workbench/README.md) · [架构与验收记录](docs/conversation-and-resources.md)。
 
 ### Blender + AI 创作助手
 
@@ -181,6 +181,8 @@ npm run check
 测试使用 `PILOT_TEST_DATABASE_URL` 指向真实 PostgreSQL，或启动临时 Docker 数据库。受限环境可显式使用 `PILOT_TEST_POSTGRES_MODE=wasm-wire`，但这不代表原生 PostgreSQL 验收。真实 Blender、真实模型与 Docker 验收单独执行。[贡献指南 →](CONTRIBUTING.md)
 
 ## 文档
+
+- [会话事件流与素材中心升级](docs/conversation-and-resources.md)
 
 - [原生部署](docs/native-deployment.md) · [Docker 部署](docs/deployment.md) · [部署验收](docs/deployment-acceptance.md)
 - [素材库](docs/asset-library.md) · [格式支持](docs/asset-formats-and-theme.md)

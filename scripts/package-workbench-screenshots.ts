@@ -58,7 +58,7 @@ await writeFile(
       model: report.model,
       mode: report.mode,
       database: report.databaseValidation,
-      report: "../../validation/mri-native.json",
+      report: process.env.PILOT_NATIVE_CAPTURE_REPORT || "../../validation/mri-native.json",
       images,
     },
     null,

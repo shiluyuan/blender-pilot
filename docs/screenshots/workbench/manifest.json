@@ -1,30 +1,30 @@
 {
-  "applicationRevision": "62a038c1d29d08fce6063773f972ed8d69f977b6",
-  "packagedAt": "2026-12-01T09:38:02.656Z",
-  "capturedAt": "2026-12-01T09:35:59.668Z",
+  "applicationRevision": "16453fef7fc3b1c9045f03880095f9d954fabed2",
+  "packagedAt": "2026-12-01T10:36:33.316Z",
+  "capturedAt": "2026-12-01T10:33:50.809Z",
   "scope": "Actual Blender desktop over authenticated VNC in the production web UI; original browser pixels, lossless WebP, no compositing or retouching.",
   "blender": "4.3.2",
   "codex": "passed",
   "model": "deterministic Responses fixture (not real inference)",
   "mode": "protocol-fixture",
   "database": "PostgreSQL WASM engine over TCP protocol; native PostgreSQL not exercised",
-  "report": "../../validation/mri-native.json",
+  "report": "../../validation/conversation-native.json",
   "images": [
     {
       "file": "workbench-light.webp",
-      "source": ".data/density-native-final/workbench-light.png",
+      "source": ".data/conversation-native-delivery/workbench-light.png",
       "width": 1600,
       "height": 1000,
-      "bytes": 372868,
-      "sha256": "4e092b4e03fd8f8787b8599bf8cc6aaee909f64d234af3282c560c23fbb4103a"
+      "bytes": 303362,
+      "sha256": "692c3d8e1dd23b0a4f9917999f3806ceeb870ad8c1b981b2515abe43a6275494"
     },
     {
       "file": "workbench-dark.webp",
-      "source": ".data/density-native-final/workbench-dark.png",
+      "source": ".data/conversation-native-delivery/workbench-dark.png",
       "width": 1600,
       "height": 1000,
-      "bytes": 371538,
-      "sha256": "56e03a0bcbaf4f38973edb513b97e1f914feea9f324869fae710d71e1747af0b"
+      "bytes": 307274,
+      "sha256": "8314290338c1458a755daefe80c5f4bc29adf1bcec7fd07fda31b0f32da9bdd1"
     }
   ]
 }

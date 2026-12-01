@@ -1,6 +1,6 @@
 # Current UI screenshots
 
-All **18 UI-detail and diagnostic captures** were refreshed on **2026-12-01** from application revision [`62a038c`](https://github.com/shiluyuan/blender-pilot/commit/62a038c1d29d08fce6063773f972ed8d69f977b6). Navigation, catalogs and forms follow the current MRI-inspired compact workbench design. Assistant details use an explicit **400px** test panel width (new installations default to **380px**, and saved user widths are preserved) and the reply-focused layout, one execution disclosure per turn and the integrated composer.
+All **18 UI-detail and diagnostic captures** were refreshed on **2026-12-01** from application revision [`16453fe`](https://github.com/shiluyuan/blender-pilot/commit/16453fef7fc3b1c9045f03880095f9d954fabed2). Navigation, catalogs and forms follow the current MRI-inspired compact workbench design. Assistant details use an explicit **400px** test panel width (new installations default to **380px**, and saved user widths are preserved) and the reply-focused layout, one execution disclosure per turn and the integrated composer.
 
 The English and Chinese READMEs lead with **two real-Blender workbench images** from `../workbench/` (a fresh actual-Blender run of the same frontend revision). They supplement those with **16 current UI-detail images** from this directory. The two disconnected workbench captures in this directory remain diagnostic evidence and are not embedded in either README. Both main workbench captures and the details in this directory now contain the current layout.
 

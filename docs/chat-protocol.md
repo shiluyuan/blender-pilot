@@ -41,7 +41,7 @@ API 保存消息后立即返回排队回执，桌面准备在后台进行。Runn
 | `runtime.capabilities/notice`      | 内核能力、错误与不支持交互的明确说明                                             |
 | `run.status`                       | 排队、执行、停止、成功、失败或中断                                               |
 
-SSE 支持 `Last-Event-ID` 与 `after` 游标，服务端分页排空历史后才发送 `done`。原生适配器同时按 threadId/turnId 过滤历史重放，处理 `turn/start` 回执之前到达的事件，并等待异步事件消费者落盘后再报告完成。
+工作台现在使用会话级 SSE：最近 40 轮快照附带一致水位，后续通过一条连接接收新任务与事件，旧历史向前分页。支持 `Last-Event-ID` 和 `after` 恢复游标；兼容保留的单任务 SSE 仍在历史排空后发送 `done`。详见[会话与资源工作台](conversation-and-resources.md)。原生适配器同时按 threadId/turnId 过滤历史重放，处理 `turn/start` 回执之前到达的事件，并等待异步事件消费者落盘后再报告完成。
 
 ## 输入与恢复
 
